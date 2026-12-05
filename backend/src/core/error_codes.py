@@ -1,0 +1,457 @@
+"""miWorkbench's error codes: the one registry (train W-4; operator decision WB-ERROR-CODES-DOC, 2026-11-29).
+
+An error code is the `code` of an HTTP error answer whose `detail` is an object: `{"detail": {"code": ..., ...}}`,
+answered with a 4xx or 5xx status. `CODES` lists every code miWorkbench's routes send, with its status(es), a one-line
+meaning and its route family. It is what a client (miAssist's `app_errors.yaml` guidance, its 5.6a test) keys on.
+
+**Published.** The error-code document (`error_codes_document.DOCUMENT_FILENAME`, in `docs/schemas/`) is generated from
+this module by
+`src/api/error_codes_document.py` and pinned by `tests/unit/test_error_codes_document.py` (regenerate with
+`MIWORKBENCH_WRITE_CONTRACTS=1` on that test). A new code is additive; removing or renaming one is breaking and needs a
+v2 document. The answer contract (`answers_contract.CONTRACT_FILENAME`) is not changed by any of this.
+
+**Held to the code.** `tests/unit/test_error_codes_registry.py` fails when a code is sent that is not here, or when a
+code here is sent by nothing and is not marked `reserved`:
+
+* the runtime check (`tests/support/error_code_check.py`, wired into the answer middleware): every error answer a
+  `src.` route gives during the test session must carry a registered code, at a registered status;
+* the static check (`tests/support/error_code_sites.py`): every site in `src/` that sets a code, resolved through
+  constants, exception attributes and the helpers that carry a code from their caller, must name a registered code,
+  and every literal status beside it must be registered; the scan fails closed on anything it cannot resolve;
+* the WSP import's and scorer's own refusal tables (`wsp_import.REFUSALS`, `schemas.wsp_scoring.REFUSALS`), read
+  live, must agree with this registry.
+
+Not here: FastAPI's own 422 (its `detail` is a list, with no code; miAssist names that case `invalid_body` itself);
+a string `detail`; the MCP server's `{"refused": <code>}` tool answers; codes inside a 2xx body (a report's `reasons`,
+a stored `failure`). A sibling app's own refusal relayed by miWorkbench carries that app's code and is listed under
+`RELAYED`, not here.
+
+Code sites keep their literals: the guard holds them to this registry, so the 151 sites did not have to be rewritten
+(W-3 finding item 5). `require(code)` returns a code by name and raises on an unregistered one, for a new site that
+wants the registry in its own text.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Optional, Union
+
+
+@dataclass(frozen=True)
+class ErrorCode:
+    statuses: tuple[int, ...]
+    families: tuple[str, ...]
+    meaning: str
+    #: Why a listed code is sent by no route today (it stays listed so a consumer's key keeps its meaning).
+    reserved: Optional[str] = None
+
+
+@dataclass(frozen=True)
+class Relay:
+    """Another app's refusals that a miWorkbench route relays with that app's own code."""
+
+    app: str
+    #: The key and value every relayed `detail` carries, which tells a relayed code from one of miWorkbench's.
+    marker: tuple[str, str]
+    families: tuple[str, ...]
+    meaning: str
+
+
+#: Route or tool families, as a client groups them.
+FAMILIES: dict[str, str] = {
+    "approvals": "the approval gate and the approvals queue (`/api/v1/mcp/approvals`, every gated route)",
+    "behaviours": "the behaviour catalogue, its versions, views, probe roles and probe families",
+    "blends": "probe blend reports and suggested blends",
+    "code rules": "operator code rules and their isolated runner",
+    "datasets": "datasets and their rows",
+    "detectors": "detector success reports, behaviour verdicts, breakdowns and cross-model comparisons",
+    "features": "SAE features, their labels and feature groups",
+    "judge prompts": "the judge-prompt library, rubric imports and judge runs",
+    "labeling": "labeling and the provider keys it uses",
+    "models": "models, their files on disk and Hugging Face access",
+    "probe datasets": "probe dataset views: registration, columns, archive and purge",
+    "probe monitors": "probe training, evaluation, recalibration, scoring and backfills",
+    "rules": "rule sets and rules evaluations",
+    "saes": "SAEs and the cluster profiles bound to them",
+    "settings": "runtime settings and stored settings",
+    "spot checks": "session spot-checks against miServer",
+    "steering": "steering tasks and multi-layer allocation",
+    "system": "system routes (legacy-name reports)",
+    "wsp": "weight-space programming: captures, bundles, scoring, experiments and candidate imports",
+}
+
+_SCORING_RESERVED = ("listed in the WSP scoring contract's refusal table (`miworkbench-wsp-scoring-v1.json`); "
+                     "the scorer sends it in no path today")
+
+RELAYED: dict[str, Relay] = {
+    "miforge": Relay("miforge", ("decide_in", "miforge"), ("wsp",),
+                     "miForge's own refusal of a weight-space experiment, relayed with miForge's code and status "
+                     "(a 5xx from miForge is relayed as 409)"),
+}
+
+
+def _e(statuses: Union[int, tuple[int, ...]], families: Union[str, tuple[str, ...]], meaning: str,
+       reserved: Optional[str] = None) -> ErrorCode:
+    st = (statuses,) if isinstance(statuses, int) else tuple(statuses)
+    fa = (families,) if isinstance(families, str) else tuple(families)
+    return ErrorCode(tuple(sorted(st)), tuple(sorted(fa)), meaning, reserved)
+
+
+CODES: dict[str, ErrorCode] = {
+    "ALREADY_COMPUTING": _e(409, "features", "a feature-grouping run is already in progress for this extraction"),
+    "NO_INDEX": _e(409, "features", "the feature-grouping index is not computed yet; compute it first"),
+    "PROFILES_BOUND": _e(409, "saes", "cluster profiles are bound to this SAE; delete them or retry with force"),
+    "PROTECTED_LABEL": _e(409, "features", "the feature has a protected enhanced label; pass override_protected"),
+    "RESULT_BACKEND_TIMEOUT": _e(503, "steering", "the task result backend did not answer in time"),
+    "STEERING_CIRCUIT_OPEN": _e(503, "steering", "steering is paused by its circuit breaker after repeated failures"),
+    "acknowledgement_required": _e(409, "wsp", "importing this candidate needs an acknowledgement naming its verdict"),
+    "agent_header_invalid": _e(400, "probe datasets", "the agent header is not a short lower-case name"),
+    "agent_token_not_accepted": _e(422, ("approvals", "models"),
+                                   "an agent may not send a token; the operator stores it in Settings"),
+    # ENH-014 train review F1: a retired alias of a gated route refused every agent. Both aliases left with ENH-014's
+    # removal (PW3 Q-E3 (a), ENH-015 train), so nothing sends it; reserved, because removing a code is breaking.
+    "alias_needs_approval": _e(403, "approvals",
+                               "a retired alias would skip its route's approval; call the route it names",
+                               reserved="retired with the two delete aliases it guarded (PW3 Q-E3 (a), ENH-015 train): "
+                                        "kept so the v1 document loses no code"),
+    "already_linked": _e(409, "behaviours", "the view is already linked to this behaviour"),
+    "ambiguous_model": _e(409, "detectors", "several models have a probe of this behaviour; name one"),
+    "ambiguous_probe": _e(409, "detectors", "several probes of this behaviour exist on the model; name one"),
+    "approval_filed_by_its_route": _e(422, "approvals",
+                                      "this action is filed by its own route, not by the generic approvals route"),
+    "approval_not_applicable": _e(422, "approvals", "an approval id was sent for a call that needs no approval"),
+    "approval_operator_only": _e(403, "approvals", "approving or denying a request is the operator's alone"),
+    "blended_takes_one_strength": _e(422, "steering", "Blended mode sums one strength per feature; compare several in Compare mode"),
+    "feature_layer_mismatch": _e(422, "steering", "a staged feature names a layer other than its SAE's"),
+    "feature_out_of_range": _e(422, "steering", "a feature index is outside the SAE's width"),
+    # ENH-015 FR-17: Connected clients (list, revoke, per-client keys) are the operator's, in the UI.
+    "mcp_clients_operator_only": _e(403, "approvals", "connected MCP clients are listed, revoked and issued by the operator alone"),
+    "mcp_client_not_found": _e(404, "approvals", "no connected MCP client has this id"),
+    "approval_required": _e(403, "approvals", "this agent call needs an approved request id"),
+    "approve_batch_duplicate_ids": _e(422, "approvals", "a batch approval lists an id more than once"),
+    "approve_batch_no_settings_requests": _e(422, "approvals", "the queue holds no settings-change requests to batch",
+                                             reserved="retired by ENH-006 D79 (train W-ENH014b): the queue now batches "
+                                                      "its settings changes; kept so the v1 document loses no code"),
+    "approve_batch_refused": _e(409, "approvals", "some ids are not waiting requests of that kind; nothing was approved"),
+    "approve_batch_unknown_kind": _e(422, "approvals", "the batch kind is not one of the known kinds"),
+    "artifacts_broken": _e(500, "detectors", "a stored artifact failed its integrity check and cannot be served"),
+    "baseline_not_available": _e(409, "wsp", "the bundle has no fitted baseline of that kind"),
+    "behaviour_archived": _e((409, 422), ("behaviours", "blends", "spot checks"),
+                             "the behaviour is archived; unarchive it first"),
+    "behaviour_changes_identity": _e(422, "judge prompts",
+                                     "a new version would judge another behaviour; clone the prompt instead"),
+    "behaviour_exists": _e(409, "behaviours", "the behaviour is already catalogued; make a new version instead"),
+    "behaviour_in_use": _e(409, "behaviours", "the behaviour is used by records; archive it instead of deleting"),
+    "behaviour_not_catalogued": _e(422, "spot checks", "the behaviour is not catalogued"),
+    "blend_fit_overlap": _e(422, "blends", "the blend-fit view is also named as a test view"),
+    "blend_report_stale": _e(409, ("blends", "detectors"), "the blend report is stale; re-run it"),
+    "broker_unavailable": _e(503, ("blends", "rules"), "the task broker is down; the task could not be queued"),
+    "bundle_file_not_listed": _e(404, "wsp", "the file is not one of the bundle's files"),
+    "bundle_kind_unsupported": _e(422, "wsp", "this probe kind has no bundle kind"),
+    "bundle_not_found": _e(404, "wsp", "no such bundle"),
+    "bundle_not_of_probe": _e(422, "wsp", "the bundle belongs to another probe"),
+    "bundle_not_ready": _e(409, "wsp", "the bundle is not ready"),
+    "bundle_request_invalid": _e(422, "wsp", "the bundle request names a view twice or in two roles"),
+    "bundle_schema_invalid": _e(500, "wsp", "the bundle manifest miWorkbench built does not validate"),
+    "bundle_sensitivity_stale": _e(409, "wsp", "the bundle's data sensitivity changed since it was built; rebuild it"),
+    "bundle_sha256_mismatch": _e(409, "wsp", "the bundle_sha256 named is not this bundle's"),
+    "calibration_array_unreadable": _e(409, "probe monitors", "a stored calibration array could not be read"),
+    "calibration_arrays_disagree": _e(409, "probe monitors", "stored calibration arrays and their mask differ in size"),
+    "calibration_mask_missing": _e(409, ("detectors", "probe monitors"),
+                                   "the truncation mask for stored calibration scores is missing"),
+    "calibration_misaligned": _e(500, "rules", "the probe's calibration negatives and positions differ in length"),
+    "calibration_positions_not_recorded": _e(409, ("blends", "rules", "wsp"),
+                                             "a calibration evaluation has no recorded row positions; re-evaluate"),
+    "calibration_samples_differ": _e(409, "blends", "members' calibration evaluations used different sample sizes"),
+    "calibration_view": _e(422, "behaviours", "the view is a calibration set and has no positive labels to confirm"),
+    "calibration_view_needs_sample": _e(422, "probe monitors", "a calibration view is evaluated only on a sample"),
+    "candidate_not_the_registered_patch": _e(409, "wsp", "a candidate head is not the run's registered patch",
+                                             reserved=_SCORING_RESERVED),
+    "candidate_outside_patch_limits": _e(422, "wsp", "a candidate head changes more entries than its limit"),
+    "candidate_refused": _e(409, "detectors", "the candidate was refused at calibration and has no bar to serve"),
+    "candidate_unknown": _e(422, "blends", "the name is not a candidate of this report"),
+    "cap_exceeded": _e((422, 429), ("behaviours", "blends", "probe monitors"),
+                       "the request is over a configured size or concurrency cap"),
+    "capture_changed": _e(409, "wsp", "a held-out capture is not the one the bundle was sealed on"),
+    "capture_not_ready": _e(409, "wsp", "the probe's held-out captures are missing or have not passed parity"),
+    "capture_parity_failed": _e(409, "wsp", "a held-out capture failed its parity check"),
+    "check_running": _e(409, "spot checks", "a spot-check of this behaviour is still running"),
+    "code_rule_cases_failed": _e(422, "code rules", "the code's own cases fail in the runner; nothing was filed"),
+    "code_rule_digest_mismatch": _e((409, 422), "code rules", "the code-rule document does not hash to the named sha"),
+    "code_rule_document_missing": _e((409, 422), ("code rules", "rules"),
+                                     "no document is held for a code rule the rule set names; send it inline"),
+    "code_rule_in_within_n": _e(422, "rules", "within_n needs positions, and a code rule reports only a count"),
+    "code_rule_invalid": _e(422, "code rules", "the code-rule document is not valid"),
+    "code_rule_limit_below_floor": _e(409, "code rules", "a runner limit setting is below the runner contract's floor"),
+    "code_rule_nondeterministic": _e(422, "code rules", "a case gave different answers on two runs; nothing was filed"),
+    "code_rule_not_approved": _e(409, "code rules", "the code rule is not approved by the operator"),
+    "code_rule_not_found": _e(404, "code rules", "no such code rule is stored"),
+    "code_rule_operator_only": _e(403, "code rules", "approving or revoking operator code is the operator's alone"),
+    "code_rule_params_invalid": _e(422, "rules", "a code-rule signal's params are refused by its document's schema"),
+    "code_rule_positions_needed": _e(422, "rules", "this use of a code rule needs positions, which it cannot report"),
+    "code_rule_unreferenced": _e(422, "code rules", "a code rule sent is named by no signal of the rule set"),
+    "colliding_field": _e(422, "approvals", "a body field and a path or query field share a name"),
+    "column_absent": _e((409, 422), ("probe datasets", "probe monitors", "rules"),
+                        "the named column is not a column of the split"),
+    "column_not_additive": _e(422, "probe datasets", "declared columns can be added, never removed or renamed"),
+    "column_not_declared": _e(422, ("blends", "detectors"), "the column is not declared on the view"),
+    "confirm_operator_only": _e(403, "behaviours", "confirming what a view's positive labels mean is the operator's"),
+    "control_index_out_of_range": _e(422, "wsp", "control:<n> is at or above the run's control count",
+                                     reserved=_SCORING_RESERVED),
+    "control_not_the_seeded_permutation": _e(409, "wsp", "a control head is not the run's seeded permutation",
+                                             reserved=_SCORING_RESERVED),
+    "dataset_gone": _e(409, "probe datasets", "the dataset behind the view is gone"),
+    "dataset_identity_mismatch": _e(409, "detectors", "the probe was trained on another dataset version"),
+    "dataset_not_found": _e(404, ("behaviours", "judge prompts", "wsp"), "no such probe dataset"),
+    "dataset_version_unknown": _e(404, "detectors", "no registered view comes from that dataset version"),
+    "decision_changed": _e(409, "probe monitors", "the probe's decision changed since the preview; preview again"),
+    "default_prompt_missing": _e(409, "judge prompts", "no prompt was named and the default is not in the library"),
+    "derived_bars_not_recuttable": _e(409, "probe monitors",
+                                      "derived bars cannot move: their negatives were never stored"),
+    "download_gone": _e(409, "probe monitors", "the downloaded dataset behind the view is gone"),
+    "editor_endpoint_unknown": _e(422, "wsp", "miForge has no editor endpoint by that id"),
+    "empty_system_prompt": _e(422, "judge prompts", "the judge's instructions are empty"),
+    "empty_title": _e(422, "judge prompts", "the prompt has no title"),
+    "engine_error": _e(409, "blends", "the blend engine could not fit or calibrate the blend"),
+    "environment_operator_only": _e(403, "settings", "runtime settings are the operator's; an agent files a request"),
+    "evaluation_artifacts_broken": _e(500, "probe monitors", "an evaluation's stored score arrays failed a check"),
+    "evaluation_not_found": _e(404, "probe monitors", "no such evaluation of this probe"),
+    "evaluation_positions_not_recorded": _e(409, "wsp", "no recorded held-out evaluation of this probe there"),
+    "exclude_view_not_found": _e(404, "probe monitors", "an excluded probe dataset view does not exist"),
+    "exclude_view_unreadable": _e(422, "probe monitors", "an excluded view's rows could not be read"),
+    "exclusion_shortfall": _e(422, "probe monitors", "too few rows remain once the excluded rows are left out"),
+    "experiment_documents_mismatch": _e(409, "wsp", "miForge served another run or bundle than the experiment's"),
+    "experiment_import_in_progress": _e(409, "wsp", "an import of this experiment is already running"),
+    "experiment_not_awaiting_evaluation": _e(409, "wsp", "only a candidate with no verdict is evaluated"),
+    "experiment_not_found": _e(404, "wsp", "no such experiment"),
+    "experiment_not_verdicted": _e(409, "wsp", "only a verdicted candidate is imported"),
+    "external_endpoint_needs_not_sensitive": _e(409, "wsp", "only a not-sensitive bundle may reach an external editor"),
+    "family_export_blocked": _e(409, "behaviours", "blockers stop the family export; nothing was exported"),
+    "field_unknown": _e(422, "rules", "a rule-set output names a field that does not exist"),
+    "form_unavailable": _e(422, "rules", "a signal's form is not in this engine"),
+    "function_not_declared": _e(422, ("code rules", "rules"), "a case names a function the document does not declare"),
+    "gpu_memory_insufficient": _e(409, "wsp", "no card has the memory the capture needs now"),
+    "hash_mismatch": _e(422, "judge prompts", "the document's text does not hash to its stated hash"),
+    "head_shape_mismatch": _e(422, "wsp", "a head's tensors do not match the parent's shapes"),
+    "head_tensors_required": _e(422, "wsp", "a candidate head carries no tensors"),
+    "heldout_history_unreadable": _e(409, "wsp", "an earlier bundle's rows can no longer be read"),
+    "heldout_overlaps_practice": _e(409, "wsp", "the training view is a held-out split and cannot give practice rows"),
+    "heldout_ref_mismatch": _e(422, "wsp", "heldout_ref must equal the bundle's exactly"),
+    "heldout_reused": _e(409, "wsp", "held-out rows were already used by an earlier bundle of this probe"),
+    "heldout_set_head_budget_exhausted": _e(409, "wsp", "a held-out set would be read by too many distinct heads"),
+    "heldout_uses_unavailable": _e(503, "wsp", "miForge's held-out uses could not be read; nothing was queued"),
+    "invalid_answer_form": _e(422, "judge prompts", "the answer form is not valid"),
+    "invalid_behaviour": _e(422, "judge prompts", "the behaviour key is not well formed"),
+    "invalid_endpoint": _e(422, "judge prompts", "the judge endpoint is not valid"),
+    "invalid_field": _e(422, ("behaviours", "blends", "detectors", "probe datasets", "probe monitors", "rules"),
+                        "a request field is not valid (the answer names the field)"),
+    "invalid_field_map": _e(422, "judge prompts", "the field map names targets that are not placeholders"),
+    "invalid_key": _e(422, "behaviours", "the behaviour key is not well formed"),
+    "invalid_max_chars": _e(422, "judge prompts", "max_chars is outside the allowed range"),
+    "invalid_name": _e(422, "judge prompts", "the prompt name is not well formed"),
+    "invalid_template": _e(422, "judge prompts", "the prompt template is not valid"),
+    "invalid_version": _e(422, "judge prompts", "the document's version is not a whole number from 1"),
+    "key_mismatch": _e(422, "behaviours", "the probe detects another behaviour than this one"),
+    "key_not_for_this_host": _e(422, "labeling", "the stored OpenAI key is not bound to this endpoint's host"),
+    "labels_disagree": _e(409, "blends", "two members' labels differ on a view"),
+    "layer_meaning_changed": _e(409, "probe monitors",
+                                "the artefact's layer numbers no longer mean what they did; record it again"),
+    "legacy_names_store_unavailable": _e(503, "system", "the legacy-name report store is not available"),
+    "lengths_not_recoverable": _e(409, "probe monitors", "a per-length table cannot be re-scored: lengths were not kept"),
+    "member_identity_missing": _e(409, "detectors", "members have no detector digest (no built definition)"),
+    "member_not_in_family": _e(422, "behaviours", "named probes do not exist or do not carry the behaviour key"),
+    "member_retired_or_deleted": _e(409, "blends", "the report named members now retired or deleted"),
+    "member_scores_constant": _e(422, "blends", "a member's blend-fit scores have zero spread"),
+    "member_scores_missing": _e(409, "blends", "members have no stored per-row scores on a view the blend needs"),
+    "members_incompatible": _e(422, "blends", "the members differ in a way a blend cannot combine"),
+    "members_misaligned": _e(409, "blends", "a member kept too few of the rows every member scored"),
+    "members_too_few": _e(422, "blends", "a blend needs at least two members"),
+    "midataworks_error": _e(502, "judge prompts", "miDataworks answered with an error"),
+    "midataworks_not_connected": _e(503, "judge prompts", "miDataworks is not connected to this miWorkbench"),
+    "midataworks_unreachable": _e(502, "judge prompts", "miDataworks did not answer"),
+    "miforge_not_configured": _e(503, "wsp", "miForge is not configured (MIFORGE_API_URL is not set)"),
+    "miforge_unavailable": _e(503, "wsp", "miForge could not be reached"),
+    "millm_unavailable": _e(503, "spot checks", "miServer is not reachable for the spot-check (frozen name, DR-60)"),
+    "mismatch": _e(422, "approvals", "the approved request does not match this call's route or payload"),
+    "missing_evaluation": _e(409, "rules", "the probe has no evaluation of the view with recorded positions"),
+    "mixed_sae_within_layer": _e(422, "steering", "one layer's features reference more than one SAE"),
+    "model_ambiguous": _e(422, "steering", "several models match this name or repository id; name one by id"),
+    "model_files_not_on_disk": _e(409, "models", "the model's files are not on disk; download it again"),
+    "model_not_downloaded": _e(409, "probe monitors", "the model is not downloaded on this deployment"),
+    "model_not_found": _e(404, ("probe monitors", "steering"), "no such model"),
+    "model_required": _e(422, "behaviours", "the family has members on several models; name one"),
+    "name_exists": _e(409, "judge prompts", "a judge prompt by that name already exists"),
+    "no_behaviour": _e(409, "rules", "the probe names no behaviour"),
+    "no_calibration_array": _e(409, "probe monitors", "the probe has no stored calibration negatives"),
+    "no_calibration_view": _e(409, ("detectors", "probe monitors", "rules"), "the probe has no calibration view"),
+    "no_change": _e(422, "behaviours", "the text equals the current version's; nothing to version"),
+    "no_primary_probe": _e(422, "spot checks", "the behaviour has no primary probe"),
+    "no_probe": _e(404, "detectors", "no probe of the behaviour exists yet"),
+    "no_rule_set": _e((409, 422), ("blends", "detectors", "rules"), "no rule set is available where one is needed"),
+    "no_suggested_blend": _e(404, "blends", "no suggested blend for the behaviour on that model"),
+    "no_token": _e(401, "behaviours", "no Hugging Face token was given or stored"),
+    "not_a_probe": _e(404, "blends", "the id is a blend report, not a probe"),
+    "not_archived": _e(409, "probe datasets", "only an archived view can be deleted permanently"),
+    "not_found": _e(404, ("behaviours", "blends", "detectors", "judge prompts", "probe datasets", "rules", "spot checks"),
+                    "the named resource does not exist"),
+    "not_linked": _e(404, "behaviours", "the view has no explicit link to the behaviour"),
+    "not_nfc": _e(422, "rules", "a string in the rule set is not Unicode NFC"),
+    "not_running": _e(409, "spot checks", "the spot-check is no longer running"),
+    "not_this_behaviours_task": _e(404, "behaviours", "the task is not a family score of this behaviour"),
+    "not_this_probes_task": _e(404, "probe monitors", "the task is not a score of this probe"),
+    "nothing_changed": _e(422, "judge prompts", "the new version would send exactly what the old one sends"),
+    "nothing_to_import": _e(409, "wsp", "the run has no candidate to import"),
+    "operator_or_service_only": _e(403, "wsp", "an agent caller may not use this route"),
+    "over_cap": _e(422, ("behaviours", "detectors", "probe datasets", "rules"), "a page or list size is over its cap"),
+    "parent_tensors_not_accepted": _e(422, "wsp", "a parent or baseline head may not carry tensors"),
+    "patch_base_mismatch": _e(409, "wsp", "the run's bundle or parent is not this miWorkbench's"),
+    "patch_chain_unresolved": _e(409, "wsp", "a chained patch is imported only on top of the patch it names"),
+    "patch_hash_mismatch": _e(422, "wsp", "the patch is not the run's (a hash differs)"),
+    "patch_malformed": _e(422, "wsp", "the patch or its arrays are malformed"),
+    "patch_outside_limits": _e(422, "wsp", "the patch changes tensors that are not editable"),
+    "pattern_refused": _e(422, "rules", "a signal's pattern is refused"),
+    "pattern_too_large": _e(422, "rules", "a signal's compiled pattern is over its memory cap"),
+    "persistence_mismatch": _e(500, "wsp", "the imported candidate did not read back as written; rolled back"),
+    "persistence_mismatch_arithmetic_differs": _e(409, "wsp", "this host's arithmetic differs; re-score here first"),
+    "persistence_reference_missing": _e(409, "wsp", "no score call scored exactly these tensors"),
+    "positions_not_recorded": _e(409, ("detectors", "probe monitors"), "the evaluation has no recorded row positions"),
+    "positions_not_recoverable": _e(409, "probe monitors", "no contract window reproduces the run's scope"),
+    "positive_from_required": _e(422, "judge prompts", "say which rating and above means the behaviour is present"),
+    "positive_verdicts_required": _e(422, "judge prompts", "say which verdicts mean the behaviour is present"),
+    "practice_capture_mismatch": _e(409, "wsp", "the run's practice capture files are gone or differ"),
+    "precision_mismatch": _e(409, "probe monitors", "the request's precision differs from the probe's capture"),
+    "primary_exists": _e(409, "behaviours", "the behaviour already has a primary probe"),
+    "primary_not_armed": _e(422, "spot checks", "the primary probe is not armed in miServer"),
+    "primary_sets_unknown": _e(422, "wsp", "name one or more of the bundle's held-out sets as primary"),
+    "probe_dataset_archived": _e(409, ("judge prompts", "probe datasets"), "the probe dataset view is archived"),
+    "probe_not_found": _e(404, ("behaviours", "detectors", "probe monitors", "rules", "wsp"), "no such probe"),
+    "prompt_archived": _e((409, 422), ("judge prompts", "spot checks"), "the judge prompt version is archived"),
+    "prompt_behaviour_mismatch": _e(422, "spot checks", "the prompt judges another behaviour"),
+    "prompt_changed": _e(409, "spot checks", "the judge prompt changed since it was chosen"),
+    "prompt_locked": _e(409, "judge prompts", "the prompt has been used by runs; make a new version instead"),
+    "prompt_not_found": _e(404, "spot checks", "no such judge prompt"),
+    "prompt_template_ambiguous": _e(422, "steering", "several prompt templates share this name; name one by id"),
+    "prompt_template_not_found": _e(404, "steering", "no prompt template has this id or name"),
+    "prompts_empty": _e(422, "steering", "the staged setup has no non-empty prompt"),
+    "prompts_required": _e(422, "steering", "a staged setup names exactly one of a prompt template or prompts"),
+    # ENH-014 PW3b (047b TD-4): the deprecated bulk route refused an agent a checkpoint-pruning key. The bulk route left
+    # with ENH-014's removal (PW3 Q-E3 (a), ENH-015 train); reserved, because removing a code is breaking.
+    "prune_policy_needs_approval": _e(403, "settings", "a checkpoint-pruning setting waits for the operator's approval; "
+                                                    "set it with PUT /settings, which files the request",
+                                      reserved="retired with PUT /settings/bulk, the one route that sent it (PW3 Q-E3 "
+                                               "(a), ENH-015 train): kept so the v1 document loses no code"),
+    "purge_blocked": _e(409, "probe datasets", "the view is still used; its blockers are listed"),
+    "purge_operator_only": _e(403, "probe datasets", "permanent delete is the operator's alone"),
+    "purge_raced": _e(409, "probe datasets", "the view changed during the purge; nothing was deleted"),
+    "reason_required": _e(422, "code rules", "a decision on operator code needs a reason"),
+    "render_mismatch": _e(409, "probe monitors", "the probe's render differs from the one it was captured with"),
+    "report_in_use": _e(409, "blends", "the report backs the current suggested blend"),
+    "report_not_done": _e(409, "blends", "the blend report has not completed"),
+    "report_not_of_behaviour": _e(422, ("behaviours", "blends", "detectors"), "the report is of another behaviour"),
+    "rows_moved": _e(409, "probe monitors", "the view's rows moved since the evaluation; its rows cannot be joined"),
+    "rows_not_on_disk": _e(409, "datasets", "the dataset's rows are not on disk"),
+    "rows_pruned": _e(409, "blends", "the report's per-row values were pruned"),
+    "rows_unreadable": _e(422, "judge prompts", "the view's rows could not be read"),
+    "rubric_field_unmapped": _e(422, "judge prompts", "the rubric uses a field with no mapping"),
+    "rubric_messages_unsupported": _e(422, "judge prompts", "only one system and one user message can be imported"),
+    "rubric_no_system": _e(422, "judge prompts", "the rubric has no system message"),
+    "rubric_not_found": _e(404, "judge prompts", "miDataworks has no such rubric"),
+    "rubric_parser_unsupported": _e(422, "judge prompts", "the rubric's parser has no mapping"),
+    "rubric_style_unsupported": _e(422, "judge prompts", "only binary and pointwise rubrics can be imported"),
+    "rubric_unmappable": _e(422, "judge prompts", "the rubric cannot be mapped to a judge prompt"),
+    "rule_choice_omits_recommendation": _e(422, "probe monitors",
+                                           "the run omits a recommended rule without an acknowledgement"),
+    "rule_set_behaviour_mismatch": _e(422, "rules", "the rule set is for another behaviour"),
+    "rule_set_cases_failed": _e(422, "rules", "the rule set's own cases fail on this engine"),
+    "rule_set_digest_mismatch": _e(422, "rules", "the rule set does not hash to the named digest"),
+    "rule_set_invalid": _e(422, "rules", "the rule set document is not valid"),
+    "rule_set_missing": _e((409, 500), ("detectors", "rules"), "the rule set named is not stored here"),
+    "rule_set_not_listed": _e(422, "probe datasets", "the rule set is not in the manifest's rule-set listing"),
+    "rule_set_unresolvable": _e(503, "rules", "the rule set could not be read from miDataworks; send it inline"),
+    "rule_signal_error": _e(422, "rules", "a signal failed on this input"),
+    "rule_verdicts_missing": _e(409, "blends", "the rule set's verdicts are not cached for some views"),
+    "rules_spend_budget": _e(422, "rules", "the rules alone flag too many calibration negatives for the target"),
+    "run_document_invalid": _e(422, "wsp", "the run document is not valid"),
+    "run_gone": _e(409, ("probe monitors", "rules"), "the probe's run row is gone"),
+    "run_not_evaluated": _e(409, "wsp", "the run has no verdict"),
+    "run_sha256_mismatch": _e(422, "wsp", "run_sha256 does not reproduce from the document"),
+    "runner_contract_unknown": _e(422, "rules", "a code rule names a runner format this engine does not serve"),
+    "runner_refused_cases": _e((422, 503), "code rules", "the runner could not run the code's own cases"),
+    "runner_unavailable": _e(409, ("blends", "code rules"), "this miWorkbench has no operator-code runner"),
+    "running": _e(409, "spot checks", "cancel the spot-check before deleting it"),
+    "sae_ambiguous": _e(422, "steering", "several SAEs share this display name; name one by id"),
+    "sae_has_no_layer": _e(422, "steering", "the SAE records no layer, so the Steering page cannot steer it"),
+    "sae_layer_mismatch": _e(422, "steering", "a feature is routed to an SAE trained on another layer"),
+    "sae_model_mismatch": _e(422, "steering", "the SAE belongs to another model than the one named"),
+    "sae_not_found": _e(404, "steering", "no SAE has this id or display name (a staged steering setup)"),
+    "sae_not_ready": _e(422, "steering", "the SAE is not ready (still downloading, converting or failed)"),
+    "sae_records_no_model": _e(422, "steering", "the SAE records no model row; name the model"),
+    "score_timeout": _e(503, "wsp", "the score call ran past its timeout; nothing was recorded"),
+    "scorer_busy": _e(429, "wsp", "a score call is running; retry shortly"),
+    "settings_operator_only": _e(403, "settings", "this setting is the operator's; an agent cannot change it"),
+    "size": _e(422, "spot checks", "the spot-check size is out of range"),
+    "span_needs_text": _e(422, "probe monitors", "a span column's row is not plain text"),
+    "span_out_of_range": _e(422, "probe monitors", "a span lies outside its row's text"),
+    "span_unreadable": _e(422, "probe monitors", "a span cell cannot be read as offsets"),
+    "split_changed": _e(409, "rules", "the view's split changed since it was registered"),
+    "spot_check_pin_operator_only": _e(403, "probe monitors", "keeping or releasing a spot-check's recorded text is the operator's alone"),  # ENH-014 PW3a
+    "staged_setup_not_found": _e(404, "steering", "no staged steering setup has this id"),
+    "stale_base_version": _e(409, "behaviours", "the base version is not the current one; read it again"),
+    "sub_question_mismatch": _e(422, "probe monitors", "the evaluation view answers another sub-question"),
+    "sub_question_not_declared": _e(422, "probe monitors", "the behaviour version does not declare that sub-question"),
+    "sub_question_undeclared": _e(422, "probe monitors", "the behaviour is not catalogued, so declares no sub-question"),
+    "target_fpr_invalid": _e(422, "probe monitors", "the target false-positive rate is not valid"),
+    "target_fpr_unaffordable": _e(422, "probe monitors", "the negatives cannot express that false-positive rate"),
+    "test_view_is_member_training_view": _e(422, "blends", "a test view is a member probe's training view"),
+    "token_rejected": _e(401, "behaviours", "Hugging Face rejected the token"),
+    "too_many_heads": _e(422, "wsp", "the score call carries more heads than allowed"),
+    "too_many_saes": _e(422, "steering", "the allocation references more SAEs than the cap"),
+    "too_many_values": _e(422, "probe datasets", "a grouping column has more distinct values than allowed"),
+    "training_view_unconfirmed": _e(422, "behaviours", "the probe's training view's labels are not confirmed"),
+    "truncation_backfill_mismatch": _e(409, "probe monitors", "the evaluation's stored arrays are not aligned"),
+    "truncation_backfill_unavailable": _e(409, "probe monitors", "the evaluation predates the arrays a backfill needs"),
+    "union_not_measured": _e(409, "detectors", "the union has no realised false-positive rate"),
+    "union_over_budget": _e(409, "detectors", "the union fires over its target; acknowledge to export"),
+    "unknown_body_field": _e(422, "approvals", "the body names a field the route does not declare"),
+    "unknown_legacy_name": _e(422, "system", "the reported name is not a legacy name"),
+    "unknown_query_field": _e(422, "approvals", "the query names a field the route does not declare"),
+    "unknown_reporter": _e(422, "system", "the reporter is not a known app"),
+    "unsafe_integer": _e(422, "rules", "the document cannot be canonicalised (an integer is out of the safe range)"),
+    "validation_failed": _e(422, "wsp", "the experiment request is not valid"),
+    "validator_params_invalid": _e(422, "rules", "a validator's parameters are refused"),
+    "validator_unknown": _e(422, "rules", "a validator is not in this engine"),
+    "version_exists": _e(409, "judge prompts", "that version already exists with different content"),
+    "version_immutable": _e(409, "behaviours", "a published version cannot be changed; make a new one"),
+    "version_not_found": _e(404, ("detectors", "probe monitors"), "the behaviour has no such version"),
+    "veto_scope_needs_verdict_kind": _e(422, ("blends", "detectors"),
+                                        "a veto scoped to some members needs a verdict-kind candidate"),
+    "veto_scope_not_members": _e(422, "blends", "veto_scope names probes that are not members"),
+    "view_ambiguous": _e(422, "blends", "several views have that role; name one"),
+    "view_archived": _e(409, "blends", "a view the blend needs is archived"),
+    "view_gone": _e(409, "probe monitors", "the view the evaluation ran on is gone"),
+    "view_missing": _e(422, "blends", "no unarchived view has the needed role"),
+    "view_not_found": _e(404, ("detectors", "wsp"), "no such view"),
+    "view_not_in_report": _e(422, "blends", "the view is not one of the report's views"),
+    "windows_scored_nothing": _e(409, "probe monitors", "re-scoring the windows produced no thresholds"),
+    "wrong_format": _e(422, "judge prompts", "the document is not in the expected format"),
+}
+
+
+class UnregisteredErrorCode(KeyError):
+    """A code `require` was asked for that `CODES` does not list."""
+
+
+def require(code: str) -> str:
+    """`code`, when it is registered; else `UnregisteredErrorCode`. For a site that names its code through the
+    registry."""
+    if code not in CODES:
+        raise UnregisteredErrorCode(f"{code!r} is not a registered miWorkbench error code (src/core/error_codes.py)")
+    return code
+
+
+def relay_of(detail: dict) -> Optional[Relay]:
+    """The relay a refusal's `detail` comes from (by its marker), or None for one of miWorkbench's own."""
+    for relay in RELAYED.values():
+        key, value = relay.marker
+        if detail.get(key) == value:
+            return relay
+    return None

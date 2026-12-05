@@ -1,0 +1,284 @@
+"""The gated routes' design table and one valid agent request per route (045 FR-13, FR-14; FTDD §16.2, §16.2b).
+
+`DESIGN` is FTDD §16.2's rows (and §16.2b's publishes) as live full path templates with the action FTID §11a's table
+fixes for each (R2M-15: a route an MCP tool calls takes that tool's name; row 28 is `build_probe_definition`).
+`DEFERRED` holds the design rows not yet gated on this branch, each with its reason; a route leaves the design only by a
+recorded design change (A27).
+
+`sample_request(route)` builds a request the route's OWN parsing accepts: required path, query and body values
+generated from the route's dependant (the first value each schema admits), with per-route overrides where a schema
+admits a value its validators refuse. It is the source of the published payload vectors.
+"""
+from __future__ import annotations
+
+import re
+from typing import Any
+
+#: row → (full path template, action). The method is `METHODS[row]`, POST unless named (ENH-014 PW3a: the class 2
+#: deletes, `D` rows).
+DESIGN: dict[Any, tuple[str, str]] = {
+    1: ("/api/v1/circuit-capture", "start_circuit_capture"),
+    2: ("/api/v1/circuit-capture/{run_id}/confirm", "confirm_circuit_capture"),
+    3: ("/api/v1/circuit-discovery/{run_id}/attribution", "run_attribution_pass"),
+    4: ("/api/v1/circuit-discovery/{run_id}/validate", "validate_circuit_edges"),
+    5: ("/api/v1/validation-manifests/{manifest_id}/reproduce", "reproduce_validation"),
+    6: ("/api/v1/circuits/{circuit_id}/faithfulness", "run_circuit_faithfulness"),
+    7: ("/api/v1/circuits/{circuit_id}/calibration", "calibrate_circuit_strength"),
+    8: ("/api/v1/circuits/calibration-manifests/{manifest_id}/reproduce", "reproduce_calibration"),
+    9: ("/api/v1/circuits/steering-samples", "record_steering_samples"),
+    10: ("/api/v1/jlens/fit", "fit_jlens_artifact"),
+    11: ("/api/v1/jlens/artifacts/revalidate", "revalidate_jlens_artifact"),
+    12: ("/api/v1/jlens/band-report", "compute_jlens_band_report"),
+    13: ("/api/v1/jlens/readout", "jlens_readout"),
+    14: ("/api/v1/jlens/probe", "jlens_probe"),
+    15: ("/api/v1/jlens/decompose", "jlens_decompose"),
+    16: ("/api/v1/jlens/template-lens", "build_jlens_template_lens"),
+    17: ("/api/v1/jlens/interventions", "run_jlens_intervention"),
+    18: ("/api/v1/jlens/acquire", "acquire_jlens_artifact"),
+    19: ("/api/v1/models/download", "download_model"),
+    20: ("/api/v1/models/{model_id}/redownload", "redownload_model"),
+    21: ("/api/v1/models/{model_id}/extract-activations", "extract_activations"),
+    22: ("/api/v1/models/{model_id}/extractions/{extraction_id}/retry", "retry_extraction"),
+    23: ("/api/v1/probe-monitors/runs", "start_probe_training_run"),
+    24: ("/api/v1/probe-monitors/probes/{probe_id}/evaluate", "evaluate_probe_monitor"),
+    25: ("/api/v1/probe-monitors/probes/{probe_id}/recalibrate", "recalibrate_probe_monitor"),
+    26: ("/api/v1/probe-monitors/probes/{probe_id}/score", "score_probe_monitor"),
+    27: ("/api/v1/probe-monitors/probes/{probe_id}/score-batch", "score_probe_monitor_batch"),
+    28: ("/api/v1/probe-monitors/probes/{probe_id}/definition", "build_probe_definition"),
+    29: ("/api/v1/probe-monitors/behaviours/{key}/family/score-batch", "score_probe_family_batch"),
+    30: ("/api/v1/steering/async/compare", "steer_compare"),
+    31: ("/api/v1/steering/async/sweep", "steer_sweep"),
+    32: ("/api/v1/steering/async/combined", "steer_combined"),
+    33: ("/api/v1/trainings", "train_sae"),
+    34: ("/api/v1/trainings/{training_id}/evaluate", "evaluate_training"),
+    35: ("/api/v1/trainings/{training_id}/control", "resume_training"),
+    36: ("/api/v1/saes/{sae_id}/extract-features", "extract_features"),
+    37: ("/api/v1/saes/batch-extract-features", "batch_extract_features"),
+    38: ("/api/v1/labeling", "start_labeling"),
+    39: ("/api/v1/labeling/{extraction_job_id}/resume-sweep", "start_labeling_resume_sweep"),
+    40: ("/api/v1/neuronpedia/export", "neuronpedia_export"),
+    41: ("/api/v1/neuronpedia/compute-dashboard-data", "compute_dashboard_data"),
+    42: ("/api/v1/neuronpedia/push-local", "push_to_neuronpedia_local"),
+    43: ("/api/v1/task-queue/{task_queue_id}/retry", "retry_task"),
+    44: ("/api/v1/probe-monitors/judge-runs", "start_probe_judge_run"),
+    45: ("/api/v1/probe-monitors/spot-checks", "start_probe_spot_check"),
+    46: ("/api/v1/labeling/trials", "run_labeling_trial"),
+    47: ("/api/v1/labeling/panel", "start_labeling"),
+    # Row 48, `POST /extractions/{extraction_id}/label`, left the design by a recorded design change (A27): ENH-014
+    # retired it (D13, PW3 FR-3b.15, "A 69's approval vector leaves the vectors document") and the ENH-015 train removed
+    # it (Q-E3 (a)). Its action, `start_labeling`, stays gated on rows 38 and 47.
+    49: ("/api/v1/extractions/{extraction_id}/analyze-nlp", "trigger_nlp_analysis"),
+    50: ("/api/v1/features/{feature_id}/label/enhanced", "run_enhanced_labeling"),
+    51: ("/api/v1/extractions/{extraction_id}/label/enhanced/batch", "run_enhanced_labeling_batch"),
+    52: ("/api/v1/probe-monitors/judge-prompts/try", "try_judge_prompt"),
+    # ENH-010 044 (FR-1; 045 NEEDS N-4): the WSP held-out capture, a GPU start, gated with the approval class
+    # `capture_wsp_heldout` (FTASKS 4.4, 2026-11-19; DEFERRED on 044-A, when phase 2 refused every agent).
+    53: ("/api/v1/wsp/captures", "capture_wsp_heldout"),
+    "P1": ("/api/v1/probe-monitors/probes/{probe_id}/publish", "publish_probe_definition"),
+    "P2": ("/api/v1/probe-monitors/behaviours/{key}/family/publish", "publish_probe_family"),
+    "P3": ("/api/v1/saes/upload", "upload_sae"),
+    "P4": ("/api/v1/jlens/publish", "publish_jlens_artifact"),
+    # ENH-010 044 FTASKS 14.2 (FR-14): a candidate import registers a new probe (CPU, queue `wsp`), so the GPU walk
+    # never derives it; gated by name like the publishes. `W` rows are 044's non-GPU gated routes.
+    "W1": ("/api/v1/wsp/candidates/import", "import_wsp_candidate"),
+    # Train W-2 (044 FR-14): the experiment import, the same class; the route spends the approval.
+    "W2": ("/api/v1/wsp/experiments/{experiment_id}/import", "import_wsp_candidate"),
+    # ENH-014 PW3a (FR-3.0.3; D14 class 2): the unrecoverable deletes and prunes. Not GPU work, so the GPU walk never
+    # derives them; gated by name like the publishes. (W-7's two deletes, `DELETE /extractions/{id}` and
+    # `DELETE /steering/experiments/{id}`, were backed out by PW3a and are re-applied as D10 and D11 below, each under
+    # its classifier row.)
+    "D1": ("/api/v1/models/{model_id}/extractions", "delete_activation_extractions"),
+    "D2": ("/api/v1/saes/{sae_id}", "delete_sae"),
+    "D3": ("/api/v1/trainings/{training_id}", "delete_training"),
+    "D4": ("/api/v1/trainings/{training_id}/checkpoints/prune", "prune_training_checkpoints"),
+    "D5": ("/api/v1/trainings/checkpoints/prune-all", "prune_all_checkpoints"),
+    "D6": ("/api/v1/trainings/{training_id}/checkpoints/{checkpoint_id}", "delete_training_checkpoint"),
+    "D7": ("/api/v1/circuit-capture/{run_id}", "delete_circuit_capture"),
+    "D8": ("/api/v1/circuit-discovery/{run_id}", "delete_circuit_discovery"),
+    "D9": ("/api/v1/probe-monitors/spot-checks/{check_id}", "delete_probe_spot_check"),
+    # Integration (train W-ENH014): PW3a's backed-out D11, the route half of W-7's MCP-layer gate, re-applied under
+    # ENH014-CLASSIFIER-GATING's "newly gated" row. The MCP pod stays exempt (its tool files and consumes first).
+    "D11": ("/api/v1/steering/experiments/{experiment_id}", "delete_experiment"),
+    # Train W-ENH014b: PW3a's D10, the extraction delete, re-applied under ENH014-D10-ROW3 ("newly covered with its
+    # gate"): the route left `excluded` with its marker and pending 202. The MCP pod stays exempt, as for D11.
+    "D10": ("/api/v1/extractions/{extraction_id}", "delete_extraction"),
+}
+
+#: ENH-014 PW3a: a row's method when it is not POST.
+METHODS: dict[Any, str] = {row: "DELETE" for row in ("D1", "D2", "D3", "D6", "D7", "D8", "D9", "D10", "D11")}
+
+
+def method_of(row: Any) -> str:
+    # Integration (train W-ENH014): PW3b's rows carry their own method in `PARITY_DESIGN` (below).
+    if row in PARITY_DESIGN:
+        return PARITY_DESIGN[row][0]
+    return METHODS.get(row, "POST")
+
+
+#: ENH-014 PW3 Q-C1 (a) (2026-11-30): the rows whose route gates EVERY agent, the MCP pod included, because a PW3a
+#: family tool reaches it and relays its 202 (`approval_gate.EVERY_AGENT`). Every other row keeps the pod exempt.
+POD_GATED: frozenset[Any] = frozenset({
+    20, 21, 22, 33, 34, 35, 36, 37, 38, 40, 41, 42, 43, 49, 51, "P3",
+    "D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9",
+})
+
+#: ENH-014 PW3 (FR-3.0.3, Q-C1 (a)): the class 1 and class 2 routes the parity waves gate, for EVERY agent (the MCP
+#: pod's included). Not GPU work, and not POST only, so they are kept apart from FTDD §16.2's `DESIGN`, whose rows the
+#: GPU backstop and the covered-route cases read: row → (METHOD, full path template, action). One block per sub-wave.
+PARITY_DESIGN: dict[Any, tuple[str, str, str]] = {
+    # PW3b (047b TD-4): a cluster profile's delete (Q-C2 row 2); a checkpoint-pruning key's write or delete (row 10),
+    # armed by `approval_gate.PRUNE_POLICY_ARM` (a sample with another key is not gated).
+    "PW3b-1": ("DELETE", "/api/v1/cluster-profiles/{profile_id}", "delete_cluster_profile"),
+    "PW3b-2": ("PUT", "/api/v1/settings", "set_checkpoint_prune_policy"),
+    "PW3b-3": ("DELETE", "/api/v1/settings/{key}", "set_checkpoint_prune_policy"),
+    # PW3a's WSP slice (FR-3a.19; train W-ENH014c, 047a-wsp TD-4): an experiment's evaluation spends a use of every
+    # held-out set (D14 class 1). Armed by `wsp_experiments.EVALUATE_ARM` (miForge configured and the experiment awaits
+    # an evaluation), so it is kept out of `DESIGN`, whose rows the GPU and Hub sweeps drive with no fake miForge.
+    "PW3a-W3": ("POST", "/api/v1/wsp/experiments/{experiment_id}/evaluate", "evaluate_wsp_experiment"),
+}
+
+#: The parity rows' path values, where a sample's generated one would leave the route's arm unarmed.
+PARITY_PATH_OVERRIDES: dict[Any, dict] = {"PW3b-3": {"key": "checkpoint_prune_enabled"}}
+
+
+def design_row(row: Any) -> tuple[str, str, str]:
+    """`(METHOD, full path template, action)` of a `DESIGN` row (POST) or a `PARITY_DESIGN` row."""
+    if row in PARITY_DESIGN:
+        return PARITY_DESIGN[row]
+    path, action = DESIGN[row]
+    return method_of(row), path, action
+
+
+#: Design rows not gated on this branch yet, with the reason. Each must be gated by the task named.
+DEFERRED: dict[Any, str] = {}  # rows 30 – 32 left it with FTASKS 21.6 (steering is caller-executed); row 53 with
+# 044 FTASKS 4.4 (2026-11-19). A deferred row must refuse EVERY agent before its handler (R2 review fix OR2-044a-H1):
+# the GPU backstop's sweep proves it (`BACKSTOP_UNREACHED`), and `test_every_gpu_route_is_gated` requires both.
+
+#: Values merged into a row's generated body where its schema admits a value a validator refuses (a one-of, a
+#: format, an enum checked in a validator), so the route's own parsing accepts the call.
+BODY_OVERRIDES: dict[Any, dict] = {
+    10: {"prompts": ["The capital of France is"]},
+    16: {"vocabulary": {"capital": [" Paris"]}},
+    19: {"repo_id": "fixture-org/fixture-model"},
+    21: {"hook_types": ["residual"]},
+    26: {"text": "fixture text"},
+    27: {"inputs": [{"text": "fixture text"}]},
+    29: {"inputs": [{"text": "fixture text"}]},
+    33: {"model_id": "m_fixture"},
+    35: {"action": "resume"},  # the arm: only resume is a GPU start
+    38: {"labeling_method": "local"},
+    39: {"config": {"labeling_method": "local"}},
+    47: {"labeling_method": "local"},
+    52: {"prompt_id": "jp_fixture"},
+    "P3": {"repo_id": "fixture-org/fixture-sae"},
+    "PW3b-2": {"key": "checkpoint_prune_enabled", "value": "true", "category": "general"},
+}
+
+#: Query values a row needs (its arm reads them).
+QUERY_OVERRIDES: dict[Any, dict] = {
+    25: {"recut_windows": True},  # the arm: only the GPU re-cut is gated
+}
+
+
+def _merge(base: Any, patch: dict) -> Any:
+    if not isinstance(base, dict):
+        return patch
+    out = dict(base)
+    for key, value in patch.items():
+        out[key] = _merge(out.get(key), value) if isinstance(value, dict) and isinstance(out.get(key), dict) else value
+    return out
+
+
+def _sample(schema: dict, defs: dict) -> Any:
+    """The first value a JSON schema admits (required fields only), through `$ref`, `anyOf` and `oneOf`."""
+    if not isinstance(schema, dict):
+        return "x"
+    ref = schema.get("$ref")
+    if isinstance(ref, str) and ref.startswith("#/$defs/"):
+        return _sample(defs.get(ref.split("/")[-1], {}), defs)
+    for key in ("anyOf", "oneOf"):
+        options = [s for s in schema.get(key) or [] if s.get("type") != "null"]
+        if options:
+            return _sample(options[0], defs)
+    if "const" in schema:
+        return schema["const"]
+    if schema.get("enum"):
+        return schema["enum"][0]
+    kind = schema.get("type")
+    if kind == "string":
+        return "x" * max(1, int(schema.get("minLength", 1)))
+    if kind == "integer":
+        return int(max(schema.get("minimum", 1), schema.get("exclusiveMinimum", 0) + 1))
+    if kind == "number":
+        low = schema.get("minimum", schema.get("exclusiveMinimum", 0))
+        high = schema.get("maximum", schema.get("exclusiveMaximum", low + 1))
+        return (low + high) / 2
+    if kind == "boolean":
+        return False
+    if kind == "array":
+        return [_sample(schema.get("items", {}), defs) for _ in range(int(schema.get("minItems", 0)))]
+    if kind == "object":
+        props = schema.get("properties") or {}
+        return {k: _sample(props[k], defs) for k in schema.get("required", []) if k in props}
+    return "x"
+
+
+def _model_sample(annotation: Any) -> Any:
+    """The first value a body annotation admits, through its JSON schema."""
+    from pydantic import TypeAdapter
+
+    schema = TypeAdapter(annotation).json_schema()
+    return _sample(schema, schema.get("$defs") or {})
+
+
+def _routes(app):
+    from src.core.approval_gate import iter_routes
+
+    return {(m, path): route for path, route in iter_routes(app) for m in route.methods}
+
+
+def sample_request(app, row: Any) -> dict:
+    """`{"path": concrete path, "path_params", "query", "body"}` for one design row."""
+    from src.core.approval_gate import _flat
+
+    method, template, _action = design_row(row)
+    route = _routes(app)[(method, template)]
+    path_params = {name: f"fx_{name}" for name in re.findall(r"\{([^}]+)\}", template)}
+    path_params.update(PARITY_PATH_OVERRIDES.get(row, {}))
+    flat = _flat(route)
+    query = {}
+    for param in flat.query_params:
+        if param.field_info.is_required():
+            query[param.alias] = _model_sample(param.field_info.annotation)
+    query.update(QUERY_OVERRIDES.get(row, {}))
+    if not flat.body_params:
+        body = None
+    elif len(flat.body_params) == 1:
+        body = _model_sample(flat.body_params[0].field_info.annotation)
+    else:
+        body = {p.alias: _model_sample(p.field_info.annotation) for p in flat.body_params}
+    if row in BODY_OVERRIDES:
+        body = _merge(body, BODY_OVERRIDES[row])
+    concrete = template
+    for name, value in path_params.items():
+        concrete = concrete.replace("{" + name + "}", value)
+    return {"path": concrete, "path_params": path_params, "query": query, "body": body, "method": method_of(row)}
+
+
+def arm_world(row: Any, monkeypatch: Any) -> None:
+    """The world a row's ARM needs before an agent's call, where the sample alone leaves the gate unarmed (train
+    W-ENH014c). `PW3a-W3`, the experiment evaluation: miForge answering (`wsp_forge.FakeForge`) and the sampled
+    experiment (`fx_experiment_id`) awaiting an evaluation with a candidate (`wsp_experiments.EVALUATE_ARM`). Every
+    other row needs nothing."""
+    if row != "PW3a-W3":
+        return
+    from src.core.database import SyncSessionLocal
+    from src.models.wsp import WspExperiment
+    from tests.support.wsp_forge import FakeForge
+
+    FakeForge().install(monkeypatch)
+    with SyncSessionLocal() as db:
+        if db.get(WspExperiment, "fx_experiment_id") is None:
+            db.add(WspExperiment(id="fx_experiment_id", kind="repair", status="awaiting_evaluation", origin="miforge",
+                                 miforge_run_id="wsr_fx", run={"candidate_id": "wspc_000000000001"}))
+            db.commit()

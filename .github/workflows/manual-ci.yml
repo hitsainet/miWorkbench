@@ -1,0 +1,41 @@
+name: Manual CI
+
+# ENH014-MANUAL-CI (ENH-015 train, 2026-12-01). The manual (`manual/`, Docusaurus) was built only by
+# deploy-manual.yml, on a push to main touching `manual/**`, so a pull request or a push that broke the
+# build or leaked an operator host into it reached the mirror unchecked. This builds it and runs the
+# operator-string check on EVERY push and pull request, with NO PATH FILTER: it is REQUIRED by
+# sync-to-clean's gate, whose fallback passes a commit with no run when a path filter skipped it
+# (tests/unit/test_required_workflows_run_on_every_push.py keeps it so). Its job runs in this repository
+# only; Pages is deployed from the public mirror by deploy-manual.yml.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: (github.repository == 'Onegaishimas/miWorkbench')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: manual/package-lock.json
+
+      - name: Install dependencies
+        working-directory: manual
+        run: npm ci
+
+      - name: Build Docusaurus site
+        working-directory: manual
+        run: npm run build
+
+      - name: Refuse operator hosts, private addresses and credentials in the built site
+        run: python3 manual/scripts/check_operator_strings.py manual/build
