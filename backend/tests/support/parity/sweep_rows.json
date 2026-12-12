@@ -1,0 +1,2146 @@
+[
+ {
+  "slice": "A",
+  "row": 1,
+  "method": "POST",
+  "path": "/api/internal/steering/reconcile-worker",
+  "field": null,
+  "class": "INTERNAL"
+ },
+ {
+  "slice": "A",
+  "row": 2,
+  "method": "POST",
+  "path": "/api/internal/ws/emit",
+  "field": null,
+  "class": "INTERNAL"
+ },
+ {
+  "slice": "A",
+  "row": 3,
+  "method": "POST",
+  "path": "/api/v1/analysis/cleanup",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "A",
+  "row": 4,
+  "method": "POST",
+  "path": "/api/v1/circuit-capture",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "A",
+  "row": 5,
+  "method": "DELETE",
+  "path": "/api/v1/circuit-capture/{}",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "A",
+  "row": 6,
+  "method": "POST",
+  "path": "/api/v1/circuit-capture/{}/cancel",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "A",
+  "row": 7,
+  "method": "POST",
+  "path": "/api/v1/circuit-capture/{}/confirm",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "A",
+  "row": 8,
+  "method": "POST",
+  "path": "/api/v1/circuit-discovery",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "A",
+  "row": 9,
+  "method": "POST",
+  "path": "/api/v1/circuit-discovery/refine-cluster-edge",
+  "field": null,
+  "class": "GAP-BOTH"
+ },
+ {
+  "slice": "A",
+  "row": 10,
+  "method": "DELETE",
+  "path": "/api/v1/circuit-discovery/{}",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "A",
+  "row": 11,
+  "method": "POST",
+  "path": "/api/v1/circuit-discovery/{}/attribution",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "A",
+  "row": 12,
+  "method": "POST",
+  "path": "/api/v1/circuit-discovery/{}/attribution/cancel",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "A",
+  "row": 13,
+  "method": "POST",
+  "path": "/api/v1/circuit-discovery/{}/build-circuit",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "A",
+  "row": 14,
+  "method": "POST",
+  "path": "/api/v1/circuit-discovery/{}/cancel",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "A",
+  "row": 15,
+  "method": "POST",
+  "path": "/api/v1/circuit-discovery/{}/validate",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "A",
+  "row": 16,
+  "method": "POST",
+  "path": "/api/v1/circuit-discovery/{}/validate/cancel",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "A",
+  "row": 17,
+  "method": "POST",
+  "path": "/api/v1/circuits",
+  "field": null,
+  "class": "GAP-UI"
+ },
+ {
+  "slice": "A",
+  "row": 18,
+  "method": "POST",
+  "path": "/api/v1/circuits/calibration-manifests/{}/reproduce",
+  "field": null,
+  "class": "GAP-UI"
+ },
+ {
+  "slice": "A",
+  "row": 19,
+  "method": "POST",
+  "path": "/api/v1/circuits/import",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "A",
+  "row": 20,
+  "method": "POST",
+  "path": "/api/v1/circuits/steering-samples",
+  "field": null,
+  "class": "GAP-UI"
+ },
+ {
+  "slice": "A",
+  "row": 21,
+  "method": "POST",
+  "path": "/api/v1/circuits/steering-samples/{}/cancel",
+  "field": null,
+  "class": "GAP-UI"
+ },
+ {
+  "slice": "A",
+  "row": 22,
+  "method": "DELETE",
+  "path": "/api/v1/circuits/{}",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "A",
+  "row": 23,
+  "method": "PATCH",
+  "path": "/api/v1/circuits/{}",
+  "field": "name, narrative (+ `expected_version` concurrency token)",
+  "class": "OK"
+ },
+ {
+  "slice": "A",
+  "row": 24,
+  "method": "PATCH",
+  "path": "/api/v1/circuits/{}",
+  "field": "members, edges, granularity (circuit structure)",
+  "class": "GAP-UI"
+ },
+ {
+  "slice": "A",
+  "row": 25,
+  "method": "PATCH",
+  "path": "/api/v1/circuits/{}",
+  "field": "saes (bound SAE per layer)",
+  "class": "GAP-UI"
+ },
+ {
+  "slice": "A",
+  "row": 26,
+  "method": "PATCH",
+  "path": "/api/v1/circuits/{}",
+  "field": "budget (dial envelope)",
+  "class": "GAP-UI"
+ },
+ {
+  "slice": "A",
+  "row": 27,
+  "method": "PATCH",
+  "path": "/api/v1/circuits/{}",
+  "field": "faithfulness",
+  "class": "UNCLEAR"
+ },
+ {
+  "slice": "A",
+  "row": 28,
+  "method": "POST",
+  "path": "/api/v1/circuits/{}/calibration",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "A",
+  "row": 29,
+  "method": "POST",
+  "path": "/api/v1/circuits/{}/calibration/cancel",
+  "field": null,
+  "class": "GAP-UI"
+ },
+ {
+  "slice": "A",
+  "row": 30,
+  "method": "POST",
+  "path": "/api/v1/circuits/{}/export-slices",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "A",
+  "row": 31,
+  "method": "POST",
+  "path": "/api/v1/circuits/{}/faithfulness",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "A",
+  "row": 32,
+  "method": "POST",
+  "path": "/api/v1/circuits/{}/faithfulness/cancel",
+  "field": null,
+  "class": "GAP-UI"
+ },
+ {
+  "slice": "A",
+  "row": 33,
+  "method": "POST",
+  "path": "/api/v1/circuits/{}/promote",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "A",
+  "row": 34,
+  "method": "POST",
+  "path": "/api/v1/cluster-profiles",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "A",
+  "row": 35,
+  "method": "POST",
+  "path": "/api/v1/cluster-profiles/export-bundle",
+  "field": null,
+  "class": "COVERED"
+ },
+ {
+  "slice": "A",
+  "row": 36,
+  "method": "POST",
+  "path": "/api/v1/cluster-profiles/import",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "A",
+  "row": 37,
+  "method": "DELETE",
+  "path": "/api/v1/cluster-profiles/{}",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "A",
+  "row": 38,
+  "method": "PATCH",
+  "path": "/api/v1/cluster-profiles/{}",
+  "field": "name, narrative",
+  "class": "GAP-BOTH"
+ },
+ {
+  "slice": "A",
+  "row": 39,
+  "method": "PATCH",
+  "path": "/api/v1/cluster-profiles/{}",
+  "field": "members (features and tuned strengths)",
+  "class": "GAP-BOTH"
+ },
+ {
+  "slice": "A",
+  "row": 40,
+  "method": "PATCH",
+  "path": "/api/v1/cluster-profiles/{}",
+  "field": "budget (013 allocation snapshot)",
+  "class": "GAP-BOTH"
+ },
+ {
+  "slice": "A",
+  "row": 41,
+  "method": "PATCH",
+  "path": "/api/v1/cluster-profiles/{}",
+  "field": "sae_id (bound SAE)",
+  "class": "GAP-BOTH"
+ },
+ {
+  "slice": "A",
+  "row": 42,
+  "method": "POST",
+  "path": "/api/v1/code-rules/{}/approval-requests",
+  "field": null,
+  "class": "INTERNAL"
+ },
+ {
+  "slice": "A",
+  "row": 43,
+  "method": "POST",
+  "path": "/api/v1/code-rules/{}/approve",
+  "field": null,
+  "class": "OPERATOR-ONLY"
+ },
+ {
+  "slice": "A",
+  "row": 44,
+  "method": "POST",
+  "path": "/api/v1/code-rules/{}/revoke",
+  "field": null,
+  "class": "OPERATOR-ONLY"
+ },
+ {
+  "slice": "A",
+  "row": 45,
+  "method": "POST",
+  "path": "/api/v1/datasets",
+  "field": null,
+  "class": "UNCLEAR"
+ },
+ {
+  "slice": "A",
+  "row": 46,
+  "method": "POST",
+  "path": "/api/v1/datasets/download",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "A",
+  "row": 47,
+  "method": "POST",
+  "path": "/api/v1/datasets/tokenize-preview",
+  "field": null,
+  "class": "GAP-BOTH"
+ },
+ {
+  "slice": "A",
+  "row": 48,
+  "method": "DELETE",
+  "path": "/api/v1/datasets/{}",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "A",
+  "row": 49,
+  "method": "PATCH",
+  "path": "/api/v1/datasets/{}",
+  "field": "name",
+  "class": "GAP-BOTH"
+ },
+ {
+  "slice": "A",
+  "row": 50,
+  "method": "PATCH",
+  "path": "/api/v1/datasets/{}",
+  "field": "tokenization_filter_enabled, tokenization_filter_mode, tokenization_junk_ratio_threshold",
+  "class": "GAP-BOTH"
+ },
+ {
+  "slice": "A",
+  "row": 51,
+  "method": "DELETE",
+  "path": "/api/v1/datasets/{}/cancel",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "A",
+  "row": 52,
+  "method": "DELETE",
+  "path": "/api/v1/datasets/{}/tokenization",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "A",
+  "row": 53,
+  "method": "DELETE",
+  "path": "/api/v1/datasets/{}/tokenizations/{}",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "A",
+  "row": 54,
+  "method": "POST",
+  "path": "/api/v1/datasets/{}/tokenizations/{}/cancel",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "A",
+  "row": 55,
+  "method": "POST",
+  "path": "/api/v1/datasets/{}/tokenize",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "A",
+  "row": 56,
+  "method": "POST",
+  "path": "/api/v1/enhanced-labeling/{}/cancel",
+  "field": null,
+  "class": "GAP-BOTH"
+ },
+ {
+  "slice": "A",
+  "row": 57,
+  "method": "DELETE",
+  "path": "/api/v1/environment/{}",
+  "field": null,
+  "class": "OPERATOR-ONLY"
+ },
+ {
+  "slice": "A",
+  "row": 58,
+  "method": "PUT",
+  "path": "/api/v1/environment/{}",
+  "field": null,
+  "class": "OPERATOR-ONLY"
+ },
+ {
+  "slice": "A",
+  "row": 59,
+  "method": "POST",
+  "path": "/api/v1/extraction-templates",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "A",
+  "row": 60,
+  "method": "POST",
+  "path": "/api/v1/extraction-templates/export",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "A",
+  "row": 61,
+  "method": "POST",
+  "path": "/api/v1/extraction-templates/import",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "A",
+  "row": 62,
+  "method": "DELETE",
+  "path": "/api/v1/extraction-templates/{}",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "A",
+  "row": 63,
+  "method": "PATCH",
+  "path": "/api/v1/extraction-templates/{}",
+  "field": "the whole preset (one document; no split)",
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "A",
+  "row": 64,
+  "method": "POST",
+  "path": "/api/v1/extraction-templates/{}/favorite",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "A",
+  "row": 65,
+  "method": "DELETE",
+  "path": "/api/v1/extractions/{}",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "A",
+  "row": 66,
+  "method": "POST",
+  "path": "/api/v1/extractions/{}/analyze-nlp",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "A",
+  "row": 67,
+  "method": "POST",
+  "path": "/api/v1/extractions/{}/cancel-nlp",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "A",
+  "row": 68,
+  "method": "POST",
+  "path": "/api/v1/extractions/{}/feature-groups/compute",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "A",
+  "row": 69,
+  "method": "POST",
+  "path": "/api/v1/extractions/{}/label",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "A",
+  "row": 70,
+  "method": "POST",
+  "path": "/api/v1/extractions/{}/label/enhanced/batch",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "A",
+  "row": 71,
+  "method": "POST",
+  "path": "/api/v1/extractions/{}/reset-nlp",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "A",
+  "row": 72,
+  "method": "POST",
+  "path": "/api/v1/feature-groups/runs/{}/cancel",
+  "field": null,
+  "class": "GAP-UI"
+ },
+ {
+  "slice": "A",
+  "row": 73,
+  "method": "PATCH",
+  "path": "/api/v1/features/{}",
+  "field": "name, description, notes (the label)",
+  "class": "OK"
+ },
+ {
+  "slice": "A",
+  "row": 74,
+  "method": "PATCH",
+  "path": "/api/v1/features/{}",
+  "field": "category",
+  "class": "GAP-UI"
+ },
+ {
+  "slice": "A",
+  "row": 75,
+  "method": "PATCH",
+  "path": "/api/v1/features/{}",
+  "field": "star_color",
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "A",
+  "row": 76,
+  "method": "PATCH",
+  "path": "/api/v1/features/{}",
+  "field": "label_source, override_protected",
+  "class": "OK"
+ },
+ {
+  "slice": "A",
+  "row": 77,
+  "method": "POST",
+  "path": "/api/v1/features/{}/analyze-nlp",
+  "field": null,
+  "class": "GAP-BOTH"
+ },
+ {
+  "slice": "A",
+  "row": 78,
+  "method": "POST",
+  "path": "/api/v1/features/{}/favorite",
+  "field": null,
+  "class": "COVERED"
+ },
+ {
+  "slice": "A",
+  "row": 79,
+  "method": "POST",
+  "path": "/api/v1/features/{}/star",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "A",
+  "row": 80,
+  "method": "POST",
+  "path": "/api/v1/features/{}/label/enhanced",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "A",
+  "row": 81,
+  "method": "POST",
+  "path": "/api/v1/jlens/acquire",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "A",
+  "row": 82,
+  "method": "POST",
+  "path": "/api/v1/jlens/acquire/preview",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "A",
+  "row": 83,
+  "method": "POST",
+  "path": "/api/v1/jlens/annotate",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "A",
+  "row": 84,
+  "method": "POST",
+  "path": "/api/v1/jlens/annotation-sweeps",
+  "field": null,
+  "class": "GAP-UI"
+ },
+ {
+  "slice": "A",
+  "row": 85,
+  "method": "POST",
+  "path": "/api/v1/jlens/artifacts/revalidate",
+  "field": null,
+  "class": "GAP-UI"
+ },
+ {
+  "slice": "A",
+  "row": 86,
+  "method": "POST",
+  "path": "/api/v1/jlens/artifacts/{}/restore-superseded",
+  "field": null,
+  "class": "GAP-UI"
+ },
+ {
+  "slice": "A",
+  "row": 87,
+  "method": "POST",
+  "path": "/api/v1/jlens/artifacts/{}/validate",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "A",
+  "row": 88,
+  "method": "POST",
+  "path": "/api/v1/jlens/attention-readout",
+  "field": null,
+  "class": "GAP-UI"
+ },
+ {
+  "slice": "A",
+  "row": 89,
+  "method": "POST",
+  "path": "/api/v1/jlens/band-report",
+  "field": null,
+  "class": "GAP-UI"
+ },
+ {
+  "slice": "A",
+  "row": 90,
+  "method": "POST",
+  "path": "/api/v1/jlens/decompose",
+  "field": null,
+  "class": "GAP-UI"
+ },
+ {
+  "slice": "A",
+  "row": 91,
+  "method": "POST",
+  "path": "/api/v1/jlens/documents/validate",
+  "field": null,
+  "class": "GAP-UI"
+ },
+ {
+  "slice": "A",
+  "row": 92,
+  "method": "POST",
+  "path": "/api/v1/jlens/fit",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "A",
+  "row": 93,
+  "method": "POST",
+  "path": "/api/v1/jlens/gate",
+  "field": null,
+  "class": "GAP-UI"
+ },
+ {
+  "slice": "A",
+  "row": 94,
+  "method": "POST",
+  "path": "/api/v1/jlens/interventions",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "A",
+  "row": 95,
+  "method": "POST",
+  "path": "/api/v1/jlens/probe",
+  "field": null,
+  "class": "GAP-UI"
+ },
+ {
+  "slice": "A",
+  "row": 96,
+  "method": "POST",
+  "path": "/api/v1/jlens/publish",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "A",
+  "row": 97,
+  "method": "POST",
+  "path": "/api/v1/jlens/readout",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "A",
+  "row": 98,
+  "method": "POST",
+  "path": "/api/v1/jlens/tasks/{}/cancel",
+  "field": null,
+  "class": "GAP-UI"
+ },
+ {
+  "slice": "A",
+  "row": 99,
+  "method": "POST",
+  "path": "/api/v1/jlens/template-lens",
+  "field": null,
+  "class": "GAP-UI"
+ },
+ {
+  "slice": "A",
+  "row": 100,
+  "method": "POST",
+  "path": "/api/v1/jlens/token-check",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "A",
+  "row": 101,
+  "method": "POST",
+  "path": "/api/v1/jlens/watchlists",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "A",
+  "row": 102,
+  "method": "POST",
+  "path": "/api/v1/labeling",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "A",
+  "row": 103,
+  "method": "POST",
+  "path": "/api/v1/labeling-prompt-templates",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "A",
+  "row": 104,
+  "method": "POST",
+  "path": "/api/v1/labeling-prompt-templates/export",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "A",
+  "row": 105,
+  "method": "POST",
+  "path": "/api/v1/labeling-prompt-templates/import",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "A",
+  "row": 106,
+  "method": "DELETE",
+  "path": "/api/v1/labeling-prompt-templates/{}",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "A",
+  "row": 107,
+  "method": "PATCH",
+  "path": "/api/v1/labeling-prompt-templates/{}",
+  "field": "the whole template (one document; no split)",
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "A",
+  "row": 108,
+  "method": "POST",
+  "path": "/api/v1/labeling-prompt-templates/{}/clone",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "A",
+  "row": 109,
+  "method": "POST",
+  "path": "/api/v1/labeling-prompt-templates/{}/set-default",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "A",
+  "row": 110,
+  "method": "POST",
+  "path": "/api/v1/labeling/models/openai",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "A",
+  "row": 111,
+  "method": "POST",
+  "path": "/api/v1/labeling/panel",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "A",
+  "row": 112,
+  "method": "POST",
+  "path": "/api/v1/labeling/resume-sweeps/{}/cancel",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "A",
+  "row": 113,
+  "method": "POST",
+  "path": "/api/v1/labeling/trials",
+  "field": null,
+  "class": "GAP-UI"
+ },
+ {
+  "slice": "A",
+  "row": 114,
+  "method": "DELETE",
+  "path": "/api/v1/labeling/{}",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "A",
+  "row": 115,
+  "method": "POST",
+  "path": "/api/v1/labeling/{}/cancel",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "A",
+  "row": 116,
+  "method": "POST",
+  "path": "/api/v1/labeling/{}/resume-sweep",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "A",
+  "row": 117,
+  "method": "POST",
+  "path": "/api/v1/mcp/approvals",
+  "field": null,
+  "class": "INTERNAL"
+ },
+ {
+  "slice": "A",
+  "row": 118,
+  "method": "POST",
+  "path": "/api/v1/mcp/approvals/approve-batch",
+  "field": null,
+  "class": "OPERATOR-ONLY"
+ },
+ {
+  "slice": "A",
+  "row": 119,
+  "method": "POST",
+  "path": "/api/v1/mcp/approvals/{}/approve",
+  "field": null,
+  "class": "OPERATOR-ONLY"
+ },
+ {
+  "slice": "A",
+  "row": 120,
+  "method": "POST",
+  "path": "/api/v1/mcp/approvals/{}/consume",
+  "field": null,
+  "class": "INTERNAL"
+ },
+ {
+  "slice": "A",
+  "row": 121,
+  "method": "POST",
+  "path": "/api/v1/mcp/approvals/{}/deny",
+  "field": null,
+  "class": "OPERATOR-ONLY"
+ },
+ {
+  "slice": "B",
+  "row": 1,
+  "method": "POST",
+  "path": "/api/v1/models/download",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 2,
+  "method": "DELETE",
+  "path": "/api/v1/models/{}",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 3,
+  "method": "PATCH",
+  "path": "/api/v1/models/{}",
+  "field": "`name` (the only field, `schemas/model.py:31-42` ModelPatchRequest)",
+  "class": "GAP-BOTH"
+ },
+ {
+  "slice": "B",
+  "row": 4,
+  "method": "DELETE",
+  "path": "/api/v1/models/{}/cancel",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 5,
+  "method": "POST",
+  "path": "/api/v1/models/{}/estimate-extraction",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 6,
+  "method": "POST",
+  "path": "/api/v1/models/{}/extract-activations",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 7,
+  "method": "DELETE",
+  "path": "/api/v1/models/{}/extractions",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 8,
+  "method": "POST",
+  "path": "/api/v1/models/{}/extractions/{}/cancel",
+  "field": null,
+  "class": "GAP-BOTH"
+ },
+ {
+  "slice": "B",
+  "row": 9,
+  "method": "POST",
+  "path": "/api/v1/models/{}/extractions/{}/retry",
+  "field": null,
+  "class": "GAP-BOTH"
+ },
+ {
+  "slice": "B",
+  "row": 10,
+  "method": "POST",
+  "path": "/api/v1/models/{}/redownload",
+  "field": null,
+  "class": "GAP-BOTH"
+ },
+ {
+  "slice": "B",
+  "row": 11,
+  "method": "POST",
+  "path": "/api/v1/neuronpedia/compute-dashboard-data",
+  "field": null,
+  "class": "GAP-BOTH"
+ },
+ {
+  "slice": "B",
+  "row": 12,
+  "method": "POST",
+  "path": "/api/v1/neuronpedia/export",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 13,
+  "method": "DELETE",
+  "path": "/api/v1/neuronpedia/export/{}",
+  "field": null,
+  "class": "GAP-BOTH"
+ },
+ {
+  "slice": "B",
+  "row": 14,
+  "method": "POST",
+  "path": "/api/v1/neuronpedia/export/{}/cancel",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 15,
+  "method": "POST",
+  "path": "/api/v1/neuronpedia/push-local",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 16,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/behaviours",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 17,
+  "method": "DELETE",
+  "path": "/api/v1/probe-monitors/behaviours/{}",
+  "field": null,
+  "class": "GAP-BOTH"
+ },
+ {
+  "slice": "B",
+  "row": 18,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/behaviours/{}/archive",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 19,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/behaviours/{}/behaviour-verdict/export",
+  "field": null,
+  "class": "GAP-UI"
+ },
+ {
+  "slice": "B",
+  "row": 20,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/behaviours/{}/family/publish",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 21,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/behaviours/{}/family/score-batch",
+  "field": null,
+  "class": "GAP-UI"
+ },
+ {
+  "slice": "B",
+  "row": 22,
+  "method": "PUT",
+  "path": "/api/v1/probe-monitors/behaviours/{}/probes/{}/role",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 23,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/behaviours/{}/success-reports",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 24,
+  "method": "PUT",
+  "path": "/api/v1/probe-monitors/behaviours/{}/suggested-blend",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 25,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/behaviours/{}/unarchive",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 26,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/behaviours/{}/versions",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 27,
+  "method": "DELETE",
+  "path": "/api/v1/probe-monitors/behaviours/{}/views/{}",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 28,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/behaviours/{}/views/{}",
+  "field": null,
+  "class": "GAP-UI"
+ },
+ {
+  "slice": "B",
+  "row": 29,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/blend-reports",
+  "field": null,
+  "class": "GAP-UI"
+ },
+ {
+  "slice": "B",
+  "row": 30,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/blend-reports/{}/cancel",
+  "field": null,
+  "class": "GAP-UI"
+ },
+ {
+  "slice": "B",
+  "row": 31,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/blend-reports/{}/prune-rows",
+  "field": null,
+  "class": "OPERATOR-ONLY"
+ },
+ {
+  "slice": "B",
+  "row": 32,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/blend-reports/{}/rerun",
+  "field": null,
+  "class": "GAP-UI"
+ },
+ {
+  "slice": "B",
+  "row": 33,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/datasets",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 34,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/datasets/purge",
+  "field": null,
+  "class": "OPERATOR-ONLY"
+ },
+ {
+  "slice": "B",
+  "row": 35,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/datasets/purge/plan",
+  "field": null,
+  "class": "OPERATOR-ONLY"
+ },
+ {
+  "slice": "B",
+  "row": 36,
+  "method": "DELETE",
+  "path": "/api/v1/probe-monitors/datasets/{}",
+  "field": null,
+  "class": "OPERATOR-ONLY"
+ },
+ {
+  "slice": "B",
+  "row": 37,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/datasets/{}/archive",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 38,
+  "method": "PATCH",
+  "path": "/api/v1/probe-monitors/datasets/{}/columns",
+  "field": "`group_columns` (grouping columns for breakdowns)",
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 39,
+  "method": "PATCH",
+  "path": "/api/v1/probe-monitors/datasets/{}/columns",
+  "field": "`text_column`, `rule_columns` (the text rules read; producer rule-verdict columns)",
+  "class": "GAP-UI"
+ },
+ {
+  "slice": "B",
+  "row": 40,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/datasets/{}/confirm-positive",
+  "field": null,
+  "class": "OPERATOR-ONLY"
+ },
+ {
+  "slice": "B",
+  "row": 41,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/datasets/{}/unarchive",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 42,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/judge-prompts",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 43,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/judge-prompts/import",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 44,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/judge-prompts/import-rubric",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 45,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/judge-prompts/preview",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 46,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/judge-prompts/try",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 47,
+  "method": "DELETE",
+  "path": "/api/v1/probe-monitors/judge-prompts/{}",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 48,
+  "method": "PATCH",
+  "path": "/api/v1/probe-monitors/judge-prompts/{}",
+  "field": "display fields `title`, `description`, `behaviour_label` (always editable)",
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 49,
+  "method": "PATCH",
+  "path": "/api/v1/probe-monitors/judge-prompts/{}",
+  "field": "content `system_prompt`, `user_template`, `answer_form`, `max_interaction_chars`, `behaviour` (only while unused)",
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 50,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/judge-prompts/{}/archive",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 51,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/judge-prompts/{}/clone",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 52,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/judge-prompts/{}/unarchive",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 53,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/judge-prompts/{}/versions",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 54,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/judge-runs",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 55,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/judge-runs/{}/cancel",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 56,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/nonsense-text",
+  "field": null,
+  "class": "GAP-UI"
+ },
+ {
+  "slice": "B",
+  "row": 57,
+  "method": "PATCH",
+  "path": "/api/v1/probe-monitors/probes/{}/behaviour",
+  "field": "`behaviour` + `behaviour_label` (one change)",
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 58,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/probes/{}/definition",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 59,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/probes/{}/evaluate",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 60,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/probes/{}/evaluations/{}/backfill-truncation",
+  "field": null,
+  "class": "GAP-UI"
+ },
+ {
+  "slice": "B",
+  "row": 61,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/probes/{}/publish",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 62,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/probes/{}/recalibrate",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 63,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/probes/{}/rules-evaluations",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 64,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/probes/{}/score",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 65,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/probes/{}/score-batch",
+  "field": null,
+  "class": "GAP-UI"
+ },
+ {
+  "slice": "B",
+  "row": 66,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/rule-sets/validate",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 67,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/rule-signals/evaluate",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 68,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/rules-evaluations/{}/cancel",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 69,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/runs",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 70,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/runs/forecast",
+  "field": null,
+  "class": "GAP-UI"
+ },
+ {
+  "slice": "B",
+  "row": 71,
+  "method": "DELETE",
+  "path": "/api/v1/probe-monitors/runs/{}",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 72,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/runs/{}/cancel",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 73,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/spot-checks",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 74,
+  "method": "DELETE",
+  "path": "/api/v1/probe-monitors/spot-checks/{}",
+  "field": null,
+  "class": "GAP-BOTH"
+ },
+ {
+  "slice": "B",
+  "row": 75,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/spot-checks/{}/cancel",
+  "field": null,
+  "class": "GAP-UI"
+ },
+ {
+  "slice": "B",
+  "row": 76,
+  "method": "POST",
+  "path": "/api/v1/probe-monitors/spot-checks/{}/pin",
+  "field": null,
+  "class": "GAP-BOTH"
+ },
+ {
+  "slice": "B",
+  "row": 77,
+  "method": "POST",
+  "path": "/api/v1/prompt-templates",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 78,
+  "method": "POST",
+  "path": "/api/v1/prompt-templates/export",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 79,
+  "method": "POST",
+  "path": "/api/v1/prompt-templates/import",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 80,
+  "method": "DELETE",
+  "path": "/api/v1/prompt-templates/{}",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 81,
+  "method": "PATCH",
+  "path": "/api/v1/prompt-templates/{}",
+  "field": "the whole template (one document edit)",
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 82,
+  "method": "POST",
+  "path": "/api/v1/prompt-templates/{}/duplicate",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 83,
+  "method": "POST",
+  "path": "/api/v1/prompt-templates/{}/favorite",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 84,
+  "method": "POST",
+  "path": "/api/v1/saes/batch-extract-features",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 85,
+  "method": "POST",
+  "path": "/api/v1/saes/delete",
+  "field": "bulk delete",
+  "class": "COVERED"
+ },
+ {
+  "slice": "B",
+  "row": 86,
+  "method": "POST",
+  "path": "/api/v1/saes/download",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 87,
+  "method": "POST",
+  "path": "/api/v1/saes/hf/preview",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 88,
+  "method": "POST",
+  "path": "/api/v1/saes/import/file",
+  "field": null,
+  "class": "GAP-BOTH"
+ },
+ {
+  "slice": "B",
+  "row": 89,
+  "method": "POST",
+  "path": "/api/v1/saes/import/training",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 90,
+  "method": "POST",
+  "path": "/api/v1/saes/upload",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 91,
+  "method": "DELETE",
+  "path": "/api/v1/saes/{}",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 92,
+  "method": "POST",
+  "path": "/api/v1/saes/{}/cancel-extraction",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 93,
+  "method": "POST",
+  "path": "/api/v1/saes/{}/extract-features",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 94,
+  "method": "PUT",
+  "path": "/api/v1/settings",
+  "field": "saved endpoints (`endpoint:<url>`) and `openai_compatible_model`",
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 95,
+  "method": "PUT",
+  "path": "/api/v1/settings",
+  "field": "secrets (`is_sensitive`, category `api_keys`, `_SENSITIVE_KEYS`) and the key bindings `openai_api_key_base_urls`, `openai_compatible_endpoint`",
+  "class": "OPERATOR-ONLY"
+ },
+ {
+  "slice": "B",
+  "row": 96,
+  "method": "PUT",
+  "path": "/api/v1/settings",
+  "field": "labeling defaults (`labeling_default_batch_size`, `labeling_default_max_examples`, `enhanced_labeling_method`, `enhanced_labeling_openai_model`, `enhanced_labeling_max_workers`)",
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 97,
+  "method": "PUT",
+  "path": "/api/v1/settings",
+  "field": "checkpoint pruning policy (`checkpoint_prune_enabled`, `_dry_run`, `_keep_last`, `_keep_best`, `_min_age_hours`)",
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 98,
+  "method": "PUT",
+  "path": "/api/v1/settings/bulk",
+  "field": null,
+  "class": "COVERED"
+ },
+ {
+  "slice": "B",
+  "row": 99,
+  "method": "POST",
+  "path": "/api/v1/settings/pin/remove",
+  "field": null,
+  "class": "OPERATOR-ONLY"
+ },
+ {
+  "slice": "B",
+  "row": 100,
+  "method": "POST",
+  "path": "/api/v1/settings/pin/set",
+  "field": null,
+  "class": "OPERATOR-ONLY"
+ },
+ {
+  "slice": "B",
+  "row": 101,
+  "method": "POST",
+  "path": "/api/v1/settings/pin/verify",
+  "field": null,
+  "class": "OPERATOR-ONLY"
+ },
+ {
+  "slice": "B",
+  "row": 102,
+  "method": "DELETE",
+  "path": "/api/v1/settings/{}",
+  "field": "non-secret rows (saved endpoints)",
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 103,
+  "method": "DELETE",
+  "path": "/api/v1/settings/{}",
+  "field": "secret rows and the refused binding keys",
+  "class": "OPERATOR-ONLY"
+ },
+ {
+  "slice": "B",
+  "row": 104,
+  "method": "POST",
+  "path": "/api/v1/steering/async/combined",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 105,
+  "method": "POST",
+  "path": "/api/v1/steering/async/compare",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 106,
+  "method": "POST",
+  "path": "/api/v1/steering/async/sweep",
+  "field": null,
+  "class": "GAP-UI"
+ },
+ {
+  "slice": "B",
+  "row": 107,
+  "method": "DELETE",
+  "path": "/api/v1/steering/async/task/{}",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 108,
+  "method": "POST",
+  "path": "/api/v1/steering/cleanup",
+  "field": null,
+  "class": "GAP-BOTH"
+ },
+ {
+  "slice": "B",
+  "row": 109,
+  "method": "POST",
+  "path": "/api/v1/steering/cluster-allocation",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 110,
+  "method": "POST",
+  "path": "/api/v1/steering/compare",
+  "field": "synchronous variant",
+  "class": "COVERED"
+ },
+ {
+  "slice": "B",
+  "row": 111,
+  "method": "POST",
+  "path": "/api/v1/steering/enter-mode",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 112,
+  "method": "POST",
+  "path": "/api/v1/steering/exit-mode",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 113,
+  "method": "POST",
+  "path": "/api/v1/steering/experiments",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 114,
+  "method": "POST",
+  "path": "/api/v1/steering/experiments/delete",
+  "field": "bulk delete",
+  "class": "COVERED"
+ },
+ {
+  "slice": "B",
+  "row": 115,
+  "method": "DELETE",
+  "path": "/api/v1/steering/experiments/{}",
+  "field": null,
+  "class": "GAP-UI"
+ },
+ {
+  "slice": "B",
+  "row": 116,
+  "method": "POST",
+  "path": "/api/v1/steering/reset",
+  "field": null,
+  "class": "GAP-BOTH"
+ },
+ {
+  "slice": "B",
+  "row": 117,
+  "method": "POST",
+  "path": "/api/v1/steering/sweep",
+  "field": "synchronous variant",
+  "class": "COVERED"
+ },
+ {
+  "slice": "B",
+  "row": 118,
+  "method": "POST",
+  "path": "/api/v1/system/legacy-names",
+  "field": null,
+  "class": "INTERNAL"
+ },
+ {
+  "slice": "B",
+  "row": 119,
+  "method": "POST",
+  "path": "/api/v1/system/restart",
+  "field": null,
+  "class": "OPERATOR-ONLY"
+ },
+ {
+  "slice": "B",
+  "row": 120,
+  "method": "POST",
+  "path": "/api/v1/task-queue/failed/dismiss-all",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 121,
+  "method": "DELETE",
+  "path": "/api/v1/task-queue/failed/{}/{}/dismiss",
+  "field": null,
+  "class": "COVERED"
+ },
+ {
+  "slice": "B",
+  "row": 122,
+  "method": "POST",
+  "path": "/api/v1/task-queue/failed/{}/{}/dismiss",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 123,
+  "method": "DELETE",
+  "path": "/api/v1/task-queue/{}",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 124,
+  "method": "POST",
+  "path": "/api/v1/task-queue/{}/retry",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 125,
+  "method": "POST",
+  "path": "/api/v1/training-templates",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 126,
+  "method": "POST",
+  "path": "/api/v1/training-templates/export",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 127,
+  "method": "POST",
+  "path": "/api/v1/training-templates/import",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 128,
+  "method": "DELETE",
+  "path": "/api/v1/training-templates/{}",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 129,
+  "method": "PATCH",
+  "path": "/api/v1/training-templates/{}",
+  "field": "the whole template (one document edit)",
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 130,
+  "method": "POST",
+  "path": "/api/v1/training-templates/{}/favorite",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 131,
+  "method": "POST",
+  "path": "/api/v1/trainings",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 132,
+  "method": "POST",
+  "path": "/api/v1/trainings/checkpoints/prune-all",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 133,
+  "method": "DELETE",
+  "path": "/api/v1/trainings/{}",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 134,
+  "method": "POST",
+  "path": "/api/v1/trainings/{}/checkpoints/prune",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 135,
+  "method": "DELETE",
+  "path": "/api/v1/trainings/{}/checkpoints/{}",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 136,
+  "method": "POST",
+  "path": "/api/v1/trainings/{}/control",
+  "field": "pause / resume / stop (one `action` body)",
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 137,
+  "method": "POST",
+  "path": "/api/v1/trainings/{}/evaluate",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 138,
+  "method": "POST",
+  "path": "/api/v1/trainings/{}/finalize",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 139,
+  "method": "POST",
+  "path": "/api/v1/validation-manifests/{}/reproduce",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 140,
+  "method": "POST",
+  "path": "/api/v1/wsp/bundles",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 141,
+  "method": "POST",
+  "path": "/api/v1/wsp/candidates/import",
+  "field": "by `wspc_\u2026` id or documents",
+  "class": "GAP-UI"
+ },
+ {
+  "slice": "B",
+  "row": 142,
+  "method": "POST",
+  "path": "/api/v1/wsp/captures",
+  "field": null,
+  "class": "OK"
+ },
+ {
+  "slice": "B",
+  "row": 143,
+  "method": "POST",
+  "path": "/api/v1/wsp/experiments",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 144,
+  "method": "POST",
+  "path": "/api/v1/wsp/experiments/{}/evaluate",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 145,
+  "method": "POST",
+  "path": "/api/v1/wsp/experiments/{}/import",
+  "field": null,
+  "class": "GAP-MCP"
+ },
+ {
+  "slice": "B",
+  "row": 146,
+  "method": "POST",
+  "path": "/api/v1/wsp/score",
+  "field": null,
+  "class": "INTERNAL"
+ },
+ {
+  "slice": "B",
+  "row": 147,
+  "method": "POST",
+  "path": "/api/v1/wsp/sensitivity-marks",
+  "field": null,
+  "class": "OPERATOR-ONLY"
+ }
+]

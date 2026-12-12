@@ -1,0 +1,3435 @@
+{
+  "$defs": {
+    "code": {
+      "description": "A miWorkbench error code (`detail.code` of an error answer).",
+      "enum": [
+        "ALREADY_COMPUTING",
+        "NO_INDEX",
+        "PROFILES_BOUND",
+        "PROTECTED_LABEL",
+        "RESULT_BACKEND_TIMEOUT",
+        "STEERING_CIRCUIT_OPEN",
+        "acknowledgement_required",
+        "agent_header_invalid",
+        "agent_token_not_accepted",
+        "alias_needs_approval",
+        "already_linked",
+        "ambiguous_model",
+        "ambiguous_probe",
+        "approval_filed_by_its_route",
+        "approval_not_applicable",
+        "approval_operator_only",
+        "approval_required",
+        "approve_batch_duplicate_ids",
+        "approve_batch_no_settings_requests",
+        "approve_batch_refused",
+        "approve_batch_unknown_kind",
+        "artifacts_broken",
+        "baseline_not_available",
+        "behaviour_archived",
+        "behaviour_changes_identity",
+        "behaviour_exists",
+        "behaviour_in_use",
+        "behaviour_not_catalogued",
+        "blend_fit_overlap",
+        "blend_report_stale",
+        "blended_takes_one_strength",
+        "broker_unavailable",
+        "bundle_file_not_listed",
+        "bundle_kind_unsupported",
+        "bundle_not_found",
+        "bundle_not_of_probe",
+        "bundle_not_ready",
+        "bundle_request_invalid",
+        "bundle_schema_invalid",
+        "bundle_sensitivity_stale",
+        "bundle_sha256_mismatch",
+        "calibration_array_unreadable",
+        "calibration_arrays_disagree",
+        "calibration_mask_missing",
+        "calibration_misaligned",
+        "calibration_positions_not_recorded",
+        "calibration_samples_differ",
+        "calibration_view",
+        "calibration_view_needs_sample",
+        "candidate_not_the_registered_patch",
+        "candidate_outside_patch_limits",
+        "candidate_refused",
+        "candidate_unknown",
+        "cap_exceeded",
+        "capture_changed",
+        "capture_not_ready",
+        "capture_parity_failed",
+        "check_running",
+        "code_rule_cases_failed",
+        "code_rule_digest_mismatch",
+        "code_rule_document_missing",
+        "code_rule_in_within_n",
+        "code_rule_invalid",
+        "code_rule_limit_below_floor",
+        "code_rule_nondeterministic",
+        "code_rule_not_approved",
+        "code_rule_not_found",
+        "code_rule_operator_only",
+        "code_rule_params_invalid",
+        "code_rule_positions_needed",
+        "code_rule_unreferenced",
+        "colliding_field",
+        "column_absent",
+        "column_not_additive",
+        "column_not_declared",
+        "confirm_operator_only",
+        "control_index_out_of_range",
+        "control_not_the_seeded_permutation",
+        "dataset_gone",
+        "dataset_identity_mismatch",
+        "dataset_not_found",
+        "dataset_version_unknown",
+        "decision_changed",
+        "default_prompt_missing",
+        "derived_bars_not_recuttable",
+        "download_gone",
+        "editor_endpoint_unknown",
+        "empty_system_prompt",
+        "empty_title",
+        "engine_error",
+        "environment_operator_only",
+        "evaluation_artifacts_broken",
+        "evaluation_not_found",
+        "evaluation_positions_not_recorded",
+        "exclude_view_not_found",
+        "exclude_view_unreadable",
+        "exclusion_shortfall",
+        "experiment_documents_mismatch",
+        "experiment_import_in_progress",
+        "experiment_not_awaiting_evaluation",
+        "experiment_not_found",
+        "experiment_not_verdicted",
+        "external_endpoint_needs_not_sensitive",
+        "family_export_blocked",
+        "feature_layer_mismatch",
+        "feature_out_of_range",
+        "field_unknown",
+        "form_unavailable",
+        "function_not_declared",
+        "gate_ticket_missing",
+        "gpu_memory_insufficient",
+        "hash_mismatch",
+        "head_shape_mismatch",
+        "head_tensors_required",
+        "heldout_history_unreadable",
+        "heldout_overlaps_practice",
+        "heldout_ref_mismatch",
+        "heldout_reused",
+        "heldout_set_head_budget_exhausted",
+        "heldout_uses_unavailable",
+        "invalid_answer_form",
+        "invalid_behaviour",
+        "invalid_endpoint",
+        "invalid_field",
+        "invalid_field_map",
+        "invalid_key",
+        "invalid_max_chars",
+        "invalid_name",
+        "invalid_template",
+        "invalid_version",
+        "jlens_band_report_missing",
+        "jlens_band_report_seed_missing",
+        "jlens_gate_record_needs_approval",
+        "jlens_gate_replication_unbound",
+        "jlens_gate_replication_unknown",
+        "jlens_handoff_invalid",
+        "jlens_identity_unrecorded",
+        "jlens_lens_changed_since_queued",
+        "jlens_merge_invalid",
+        "jlens_merge_mismatch",
+        "jlens_merge_refused",
+        "jlens_not_published",
+        "jlens_override_lens_changed",
+        "jlens_override_not_found",
+        "jlens_override_reason_required",
+        "jlens_part_exists",
+        "jlens_profile_unvalidated",
+        "jlens_publication_stale",
+        "jlens_replication_set_unknown",
+        "jlens_replication_set_unpinned",
+        "jlens_scoring_definition_unknown",
+        "jlens_staging_occupied",
+        "jlens_stale_lens",
+        "jlens_ungated",
+        "jlens_watchlist_incomplete",
+        "key_mismatch",
+        "key_not_for_this_host",
+        "labels_disagree",
+        "layer_meaning_changed",
+        "legacy_names_store_unavailable",
+        "lengths_not_recoverable",
+        "mcp_client_not_found",
+        "mcp_clients_operator_only",
+        "member_identity_missing",
+        "member_not_in_family",
+        "member_retired_or_deleted",
+        "member_scores_constant",
+        "member_scores_missing",
+        "members_incompatible",
+        "members_misaligned",
+        "members_too_few",
+        "midataworks_error",
+        "midataworks_not_connected",
+        "midataworks_unreachable",
+        "miforge_not_configured",
+        "miforge_unavailable",
+        "millm_unavailable",
+        "mismatch",
+        "missing_evaluation",
+        "mixed_sae_within_layer",
+        "model_ambiguous",
+        "model_files_not_on_disk",
+        "model_not_downloaded",
+        "model_not_found",
+        "model_required",
+        "name_exists",
+        "no_behaviour",
+        "no_calibration_array",
+        "no_calibration_view",
+        "no_change",
+        "no_primary_probe",
+        "no_probe",
+        "no_rule_set",
+        "no_suggested_blend",
+        "no_token",
+        "not_a_probe",
+        "not_archived",
+        "not_found",
+        "not_linked",
+        "not_nfc",
+        "not_running",
+        "not_this_behaviours_task",
+        "not_this_probes_task",
+        "nothing_changed",
+        "nothing_to_import",
+        "operator_or_service_only",
+        "over_cap",
+        "parent_tensors_not_accepted",
+        "patch_base_mismatch",
+        "patch_chain_unresolved",
+        "patch_hash_mismatch",
+        "patch_malformed",
+        "patch_outside_limits",
+        "pattern_refused",
+        "pattern_too_large",
+        "persistence_mismatch",
+        "persistence_mismatch_arithmetic_differs",
+        "persistence_reference_missing",
+        "positions_not_recorded",
+        "positions_not_recoverable",
+        "positive_from_required",
+        "positive_verdicts_required",
+        "practice_capture_mismatch",
+        "precision_mismatch",
+        "primary_exists",
+        "primary_not_armed",
+        "primary_sets_unknown",
+        "probe_dataset_archived",
+        "probe_not_found",
+        "prompt_archived",
+        "prompt_behaviour_mismatch",
+        "prompt_changed",
+        "prompt_locked",
+        "prompt_not_found",
+        "prompt_template_ambiguous",
+        "prompt_template_not_found",
+        "prompts_empty",
+        "prompts_required",
+        "prune_policy_needs_approval",
+        "purge_blocked",
+        "purge_operator_only",
+        "purge_raced",
+        "reason_required",
+        "render_mismatch",
+        "report_in_use",
+        "report_not_done",
+        "report_not_of_behaviour",
+        "rows_moved",
+        "rows_not_on_disk",
+        "rows_pruned",
+        "rows_unreadable",
+        "rubric_field_unmapped",
+        "rubric_messages_unsupported",
+        "rubric_no_system",
+        "rubric_not_found",
+        "rubric_parser_unsupported",
+        "rubric_style_unsupported",
+        "rubric_unmappable",
+        "rule_choice_omits_recommendation",
+        "rule_set_behaviour_mismatch",
+        "rule_set_cases_failed",
+        "rule_set_digest_mismatch",
+        "rule_set_invalid",
+        "rule_set_missing",
+        "rule_set_not_listed",
+        "rule_set_unresolvable",
+        "rule_signal_error",
+        "rule_verdicts_missing",
+        "rules_spend_budget",
+        "run_document_invalid",
+        "run_gone",
+        "run_not_evaluated",
+        "run_sha256_mismatch",
+        "runner_contract_unknown",
+        "runner_refused_cases",
+        "runner_unavailable",
+        "running",
+        "sae_ambiguous",
+        "sae_has_no_layer",
+        "sae_layer_mismatch",
+        "sae_model_mismatch",
+        "sae_not_found",
+        "sae_not_ready",
+        "sae_records_no_model",
+        "score_timeout",
+        "scorer_busy",
+        "settings_operator_only",
+        "size",
+        "span_needs_text",
+        "span_out_of_range",
+        "span_unreadable",
+        "split_changed",
+        "spot_check_pin_operator_only",
+        "staged_setup_not_found",
+        "stale_base_version",
+        "sub_question_mismatch",
+        "sub_question_not_declared",
+        "sub_question_undeclared",
+        "target_fpr_invalid",
+        "target_fpr_unaffordable",
+        "test_view_is_member_training_view",
+        "token_rejected",
+        "too_many_heads",
+        "too_many_saes",
+        "too_many_values",
+        "training_view_unconfirmed",
+        "truncation_backfill_mismatch",
+        "truncation_backfill_unavailable",
+        "union_not_measured",
+        "union_over_budget",
+        "unknown_body_field",
+        "unknown_legacy_name",
+        "unknown_query_field",
+        "unknown_reporter",
+        "unsafe_integer",
+        "validation_failed",
+        "validator_params_invalid",
+        "validator_unknown",
+        "version_exists",
+        "version_immutable",
+        "version_not_found",
+        "veto_scope_needs_verdict_kind",
+        "veto_scope_not_members",
+        "view_ambiguous",
+        "view_archived",
+        "view_gone",
+        "view_missing",
+        "view_not_found",
+        "view_not_in_report",
+        "windows_scored_nothing",
+        "wrong_format"
+      ],
+      "type": "string"
+    }
+  },
+  "$id": "https://hitsai.net/schemas/miworkbench-error-codes-v1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "codes": {
+    "ALREADY_COMPUTING": {
+      "families": [
+        "features"
+      ],
+      "meaning": "a feature-grouping run is already in progress for this extraction",
+      "statuses": [
+        409
+      ]
+    },
+    "NO_INDEX": {
+      "families": [
+        "features"
+      ],
+      "meaning": "the feature-grouping index is not computed yet; compute it first",
+      "statuses": [
+        409
+      ]
+    },
+    "PROFILES_BOUND": {
+      "families": [
+        "saes"
+      ],
+      "meaning": "cluster profiles are bound to this SAE; delete them or retry with force",
+      "statuses": [
+        409
+      ]
+    },
+    "PROTECTED_LABEL": {
+      "families": [
+        "features"
+      ],
+      "meaning": "the feature has a protected enhanced label; pass override_protected",
+      "statuses": [
+        409
+      ]
+    },
+    "RESULT_BACKEND_TIMEOUT": {
+      "families": [
+        "steering"
+      ],
+      "meaning": "the task result backend did not answer in time",
+      "statuses": [
+        503
+      ]
+    },
+    "STEERING_CIRCUIT_OPEN": {
+      "families": [
+        "steering"
+      ],
+      "meaning": "steering is paused by its circuit breaker after repeated failures",
+      "statuses": [
+        503
+      ]
+    },
+    "acknowledgement_required": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "importing this candidate needs an acknowledgement naming its verdict",
+      "statuses": [
+        409
+      ]
+    },
+    "agent_header_invalid": {
+      "families": [
+        "probe datasets"
+      ],
+      "meaning": "the agent header is not a short lower-case name",
+      "statuses": [
+        400
+      ]
+    },
+    "agent_token_not_accepted": {
+      "families": [
+        "approvals",
+        "models"
+      ],
+      "meaning": "an agent may not send a token; the operator stores it in Settings",
+      "statuses": [
+        422
+      ]
+    },
+    "alias_needs_approval": {
+      "families": [
+        "approvals"
+      ],
+      "meaning": "a retired alias would skip its route's approval; call the route it names",
+      "reserved": "retired with the two delete aliases it guarded (PW3 Q-E3 (a), ENH-015 train): kept so the v1 document loses no code",
+      "statuses": [
+        403
+      ]
+    },
+    "already_linked": {
+      "families": [
+        "behaviours"
+      ],
+      "meaning": "the view is already linked to this behaviour",
+      "statuses": [
+        409
+      ]
+    },
+    "ambiguous_model": {
+      "families": [
+        "detectors"
+      ],
+      "meaning": "several models have a probe of this behaviour; name one",
+      "statuses": [
+        409
+      ]
+    },
+    "ambiguous_probe": {
+      "families": [
+        "detectors"
+      ],
+      "meaning": "several probes of this behaviour exist on the model; name one",
+      "statuses": [
+        409
+      ]
+    },
+    "approval_filed_by_its_route": {
+      "families": [
+        "approvals"
+      ],
+      "meaning": "this action is filed by its own route, not by the generic approvals route",
+      "statuses": [
+        422
+      ]
+    },
+    "approval_not_applicable": {
+      "families": [
+        "approvals"
+      ],
+      "meaning": "an approval id was sent for a call that needs no approval",
+      "statuses": [
+        422
+      ]
+    },
+    "approval_operator_only": {
+      "families": [
+        "approvals"
+      ],
+      "meaning": "approving or denying a request is the operator's alone",
+      "statuses": [
+        403
+      ]
+    },
+    "approval_required": {
+      "families": [
+        "approvals"
+      ],
+      "meaning": "this agent call needs an approved request id",
+      "statuses": [
+        403
+      ]
+    },
+    "approve_batch_duplicate_ids": {
+      "families": [
+        "approvals"
+      ],
+      "meaning": "a batch approval lists an id more than once",
+      "statuses": [
+        422
+      ]
+    },
+    "approve_batch_no_settings_requests": {
+      "families": [
+        "approvals"
+      ],
+      "meaning": "the queue holds no settings-change requests to batch",
+      "reserved": "retired by ENH-006 D79 (train W-ENH014b): the queue now batches its settings changes; kept so the v1 document loses no code",
+      "statuses": [
+        422
+      ]
+    },
+    "approve_batch_refused": {
+      "families": [
+        "approvals"
+      ],
+      "meaning": "some ids are not waiting requests of that kind; nothing was approved",
+      "statuses": [
+        409
+      ]
+    },
+    "approve_batch_unknown_kind": {
+      "families": [
+        "approvals"
+      ],
+      "meaning": "the batch kind is not one of the known kinds",
+      "statuses": [
+        422
+      ]
+    },
+    "artifacts_broken": {
+      "families": [
+        "detectors"
+      ],
+      "meaning": "a stored artifact failed its integrity check and cannot be served",
+      "statuses": [
+        500
+      ]
+    },
+    "baseline_not_available": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "the bundle has no fitted baseline of that kind",
+      "statuses": [
+        409
+      ]
+    },
+    "behaviour_archived": {
+      "families": [
+        "behaviours",
+        "blends",
+        "spot checks"
+      ],
+      "meaning": "the behaviour is archived; unarchive it first",
+      "statuses": [
+        409,
+        422
+      ]
+    },
+    "behaviour_changes_identity": {
+      "families": [
+        "judge prompts"
+      ],
+      "meaning": "a new version would judge another behaviour; clone the prompt instead",
+      "statuses": [
+        422
+      ]
+    },
+    "behaviour_exists": {
+      "families": [
+        "behaviours"
+      ],
+      "meaning": "the behaviour is already catalogued; make a new version instead",
+      "statuses": [
+        409
+      ]
+    },
+    "behaviour_in_use": {
+      "families": [
+        "behaviours"
+      ],
+      "meaning": "the behaviour is used by records; archive it instead of deleting",
+      "statuses": [
+        409
+      ]
+    },
+    "behaviour_not_catalogued": {
+      "families": [
+        "spot checks"
+      ],
+      "meaning": "the behaviour is not catalogued",
+      "statuses": [
+        422
+      ]
+    },
+    "blend_fit_overlap": {
+      "families": [
+        "blends"
+      ],
+      "meaning": "the blend-fit view is also named as a test view",
+      "statuses": [
+        422
+      ]
+    },
+    "blend_report_stale": {
+      "families": [
+        "blends",
+        "detectors"
+      ],
+      "meaning": "the blend report is stale; re-run it",
+      "statuses": [
+        409
+      ]
+    },
+    "blended_takes_one_strength": {
+      "families": [
+        "steering"
+      ],
+      "meaning": "Blended mode sums one strength per feature; compare several in Compare mode",
+      "statuses": [
+        422
+      ]
+    },
+    "broker_unavailable": {
+      "families": [
+        "blends",
+        "rules"
+      ],
+      "meaning": "the task broker is down; the task could not be queued",
+      "statuses": [
+        503
+      ]
+    },
+    "bundle_file_not_listed": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "the file is not one of the bundle's files",
+      "statuses": [
+        404
+      ]
+    },
+    "bundle_kind_unsupported": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "this probe kind has no bundle kind",
+      "statuses": [
+        422
+      ]
+    },
+    "bundle_not_found": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "no such bundle",
+      "statuses": [
+        404
+      ]
+    },
+    "bundle_not_of_probe": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "the bundle belongs to another probe",
+      "statuses": [
+        422
+      ]
+    },
+    "bundle_not_ready": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "the bundle is not ready",
+      "statuses": [
+        409
+      ]
+    },
+    "bundle_request_invalid": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "the bundle request names a view twice or in two roles",
+      "statuses": [
+        422
+      ]
+    },
+    "bundle_schema_invalid": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "the bundle manifest miWorkbench built does not validate",
+      "statuses": [
+        500
+      ]
+    },
+    "bundle_sensitivity_stale": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "the bundle's data sensitivity changed since it was built; rebuild it",
+      "statuses": [
+        409
+      ]
+    },
+    "bundle_sha256_mismatch": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "the bundle_sha256 named is not this bundle's",
+      "statuses": [
+        409
+      ]
+    },
+    "calibration_array_unreadable": {
+      "families": [
+        "probe monitors"
+      ],
+      "meaning": "a stored calibration array could not be read",
+      "statuses": [
+        409
+      ]
+    },
+    "calibration_arrays_disagree": {
+      "families": [
+        "probe monitors"
+      ],
+      "meaning": "stored calibration arrays and their mask differ in size",
+      "statuses": [
+        409
+      ]
+    },
+    "calibration_mask_missing": {
+      "families": [
+        "detectors",
+        "probe monitors"
+      ],
+      "meaning": "the truncation mask for stored calibration scores is missing",
+      "statuses": [
+        409
+      ]
+    },
+    "calibration_misaligned": {
+      "families": [
+        "rules"
+      ],
+      "meaning": "the probe's calibration negatives and positions differ in length",
+      "statuses": [
+        500
+      ]
+    },
+    "calibration_positions_not_recorded": {
+      "families": [
+        "blends",
+        "rules",
+        "wsp"
+      ],
+      "meaning": "a calibration evaluation has no recorded row positions; re-evaluate",
+      "statuses": [
+        409
+      ]
+    },
+    "calibration_samples_differ": {
+      "families": [
+        "blends"
+      ],
+      "meaning": "members' calibration evaluations used different sample sizes",
+      "statuses": [
+        409
+      ]
+    },
+    "calibration_view": {
+      "families": [
+        "behaviours"
+      ],
+      "meaning": "the view is a calibration set and has no positive labels to confirm",
+      "statuses": [
+        422
+      ]
+    },
+    "calibration_view_needs_sample": {
+      "families": [
+        "probe monitors"
+      ],
+      "meaning": "a calibration view is evaluated only on a sample",
+      "statuses": [
+        422
+      ]
+    },
+    "candidate_not_the_registered_patch": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "a candidate head is not the run's registered patch",
+      "reserved": "listed in the WSP scoring contract's refusal table (`miworkbench-wsp-scoring-v1.json`); the scorer sends it in no path today",
+      "statuses": [
+        409
+      ]
+    },
+    "candidate_outside_patch_limits": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "a candidate head changes more entries than its limit",
+      "statuses": [
+        422
+      ]
+    },
+    "candidate_refused": {
+      "families": [
+        "detectors"
+      ],
+      "meaning": "the candidate was refused at calibration and has no bar to serve",
+      "statuses": [
+        409
+      ]
+    },
+    "candidate_unknown": {
+      "families": [
+        "blends"
+      ],
+      "meaning": "the name is not a candidate of this report",
+      "statuses": [
+        422
+      ]
+    },
+    "cap_exceeded": {
+      "families": [
+        "behaviours",
+        "blends",
+        "probe monitors"
+      ],
+      "meaning": "the request is over a configured size or concurrency cap",
+      "statuses": [
+        422,
+        429
+      ]
+    },
+    "capture_changed": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "a held-out capture is not the one the bundle was sealed on",
+      "statuses": [
+        409
+      ]
+    },
+    "capture_not_ready": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "the probe's held-out captures are missing or have not passed parity",
+      "statuses": [
+        409
+      ]
+    },
+    "capture_parity_failed": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "a held-out capture failed its parity check",
+      "statuses": [
+        409
+      ]
+    },
+    "check_running": {
+      "families": [
+        "spot checks"
+      ],
+      "meaning": "a spot-check of this behaviour is still running",
+      "statuses": [
+        409
+      ]
+    },
+    "code_rule_cases_failed": {
+      "families": [
+        "code rules"
+      ],
+      "meaning": "the code's own cases fail in the runner; nothing was filed",
+      "statuses": [
+        422
+      ]
+    },
+    "code_rule_digest_mismatch": {
+      "families": [
+        "code rules"
+      ],
+      "meaning": "the code-rule document does not hash to the named sha",
+      "statuses": [
+        409,
+        422
+      ]
+    },
+    "code_rule_document_missing": {
+      "families": [
+        "code rules",
+        "rules"
+      ],
+      "meaning": "no document is held for a code rule the rule set names; send it inline",
+      "statuses": [
+        409,
+        422
+      ]
+    },
+    "code_rule_in_within_n": {
+      "families": [
+        "rules"
+      ],
+      "meaning": "within_n needs positions, and a code rule reports only a count",
+      "statuses": [
+        422
+      ]
+    },
+    "code_rule_invalid": {
+      "families": [
+        "code rules"
+      ],
+      "meaning": "the code-rule document is not valid",
+      "statuses": [
+        422
+      ]
+    },
+    "code_rule_limit_below_floor": {
+      "families": [
+        "code rules"
+      ],
+      "meaning": "a runner limit setting is below the runner contract's floor",
+      "statuses": [
+        409
+      ]
+    },
+    "code_rule_nondeterministic": {
+      "families": [
+        "code rules"
+      ],
+      "meaning": "a case gave different answers on two runs; nothing was filed",
+      "statuses": [
+        422
+      ]
+    },
+    "code_rule_not_approved": {
+      "families": [
+        "code rules"
+      ],
+      "meaning": "the code rule is not approved by the operator",
+      "statuses": [
+        409
+      ]
+    },
+    "code_rule_not_found": {
+      "families": [
+        "code rules"
+      ],
+      "meaning": "no such code rule is stored",
+      "statuses": [
+        404
+      ]
+    },
+    "code_rule_operator_only": {
+      "families": [
+        "code rules"
+      ],
+      "meaning": "approving or revoking operator code is the operator's alone",
+      "statuses": [
+        403
+      ]
+    },
+    "code_rule_params_invalid": {
+      "families": [
+        "rules"
+      ],
+      "meaning": "a code-rule signal's params are refused by its document's schema",
+      "statuses": [
+        422
+      ]
+    },
+    "code_rule_positions_needed": {
+      "families": [
+        "rules"
+      ],
+      "meaning": "this use of a code rule needs positions, which it cannot report",
+      "statuses": [
+        422
+      ]
+    },
+    "code_rule_unreferenced": {
+      "families": [
+        "code rules"
+      ],
+      "meaning": "a code rule sent is named by no signal of the rule set",
+      "statuses": [
+        422
+      ]
+    },
+    "colliding_field": {
+      "families": [
+        "approvals"
+      ],
+      "meaning": "a body field and a path or query field share a name",
+      "statuses": [
+        422
+      ]
+    },
+    "column_absent": {
+      "families": [
+        "probe datasets",
+        "probe monitors",
+        "rules"
+      ],
+      "meaning": "the named column is not a column of the split",
+      "statuses": [
+        409,
+        422
+      ]
+    },
+    "column_not_additive": {
+      "families": [
+        "probe datasets"
+      ],
+      "meaning": "declared columns can be added, never removed or renamed",
+      "statuses": [
+        422
+      ]
+    },
+    "column_not_declared": {
+      "families": [
+        "blends",
+        "detectors"
+      ],
+      "meaning": "the column is not declared on the view",
+      "statuses": [
+        422
+      ]
+    },
+    "confirm_operator_only": {
+      "families": [
+        "behaviours"
+      ],
+      "meaning": "confirming what a view's positive labels mean is the operator's",
+      "statuses": [
+        403
+      ]
+    },
+    "control_index_out_of_range": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "control:<n> is at or above the run's control count",
+      "reserved": "listed in the WSP scoring contract's refusal table (`miworkbench-wsp-scoring-v1.json`); the scorer sends it in no path today",
+      "statuses": [
+        422
+      ]
+    },
+    "control_not_the_seeded_permutation": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "a control head is not the run's seeded permutation",
+      "reserved": "listed in the WSP scoring contract's refusal table (`miworkbench-wsp-scoring-v1.json`); the scorer sends it in no path today",
+      "statuses": [
+        409
+      ]
+    },
+    "dataset_gone": {
+      "families": [
+        "probe datasets"
+      ],
+      "meaning": "the dataset behind the view is gone",
+      "statuses": [
+        409
+      ]
+    },
+    "dataset_identity_mismatch": {
+      "families": [
+        "detectors"
+      ],
+      "meaning": "the probe was trained on another dataset version",
+      "statuses": [
+        409
+      ]
+    },
+    "dataset_not_found": {
+      "families": [
+        "behaviours",
+        "judge prompts",
+        "wsp"
+      ],
+      "meaning": "no such probe dataset",
+      "statuses": [
+        404
+      ]
+    },
+    "dataset_version_unknown": {
+      "families": [
+        "detectors"
+      ],
+      "meaning": "no registered view comes from that dataset version",
+      "statuses": [
+        404
+      ]
+    },
+    "decision_changed": {
+      "families": [
+        "probe monitors"
+      ],
+      "meaning": "the probe's decision changed since the preview; preview again",
+      "statuses": [
+        409
+      ]
+    },
+    "default_prompt_missing": {
+      "families": [
+        "judge prompts"
+      ],
+      "meaning": "no prompt was named and the default is not in the library",
+      "statuses": [
+        409
+      ]
+    },
+    "derived_bars_not_recuttable": {
+      "families": [
+        "probe monitors"
+      ],
+      "meaning": "derived bars cannot move: their negatives were never stored",
+      "statuses": [
+        409
+      ]
+    },
+    "download_gone": {
+      "families": [
+        "probe monitors"
+      ],
+      "meaning": "the downloaded dataset behind the view is gone",
+      "statuses": [
+        409
+      ]
+    },
+    "editor_endpoint_unknown": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "miForge has no editor endpoint by that id",
+      "statuses": [
+        422
+      ]
+    },
+    "empty_system_prompt": {
+      "families": [
+        "judge prompts"
+      ],
+      "meaning": "the judge's instructions are empty",
+      "statuses": [
+        422
+      ]
+    },
+    "empty_title": {
+      "families": [
+        "judge prompts"
+      ],
+      "meaning": "the prompt has no title",
+      "statuses": [
+        422
+      ]
+    },
+    "engine_error": {
+      "families": [
+        "blends"
+      ],
+      "meaning": "the blend engine could not fit or calibrate the blend",
+      "statuses": [
+        409
+      ]
+    },
+    "environment_operator_only": {
+      "families": [
+        "settings"
+      ],
+      "meaning": "runtime settings are the operator's; an agent files a request",
+      "statuses": [
+        403
+      ]
+    },
+    "evaluation_artifacts_broken": {
+      "families": [
+        "probe monitors"
+      ],
+      "meaning": "an evaluation's stored score arrays failed a check",
+      "statuses": [
+        500
+      ]
+    },
+    "evaluation_not_found": {
+      "families": [
+        "probe monitors"
+      ],
+      "meaning": "no such evaluation of this probe",
+      "statuses": [
+        404
+      ]
+    },
+    "evaluation_positions_not_recorded": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "no recorded held-out evaluation of this probe there",
+      "statuses": [
+        409
+      ]
+    },
+    "exclude_view_not_found": {
+      "families": [
+        "probe monitors"
+      ],
+      "meaning": "an excluded probe dataset view does not exist",
+      "statuses": [
+        404
+      ]
+    },
+    "exclude_view_unreadable": {
+      "families": [
+        "probe monitors"
+      ],
+      "meaning": "an excluded view's rows could not be read",
+      "statuses": [
+        422
+      ]
+    },
+    "exclusion_shortfall": {
+      "families": [
+        "probe monitors"
+      ],
+      "meaning": "too few rows remain once the excluded rows are left out",
+      "statuses": [
+        422
+      ]
+    },
+    "experiment_documents_mismatch": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "miForge served another run or bundle than the experiment's",
+      "statuses": [
+        409
+      ]
+    },
+    "experiment_import_in_progress": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "an import of this experiment is already running",
+      "statuses": [
+        409
+      ]
+    },
+    "experiment_not_awaiting_evaluation": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "only a candidate with no verdict is evaluated",
+      "statuses": [
+        409
+      ]
+    },
+    "experiment_not_found": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "no such experiment",
+      "statuses": [
+        404
+      ]
+    },
+    "experiment_not_verdicted": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "only a verdicted candidate is imported",
+      "statuses": [
+        409
+      ]
+    },
+    "external_endpoint_needs_not_sensitive": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "only a not-sensitive bundle may reach an external editor",
+      "statuses": [
+        409
+      ]
+    },
+    "family_export_blocked": {
+      "families": [
+        "behaviours"
+      ],
+      "meaning": "blockers stop the family export; nothing was exported",
+      "statuses": [
+        409
+      ]
+    },
+    "feature_layer_mismatch": {
+      "families": [
+        "steering"
+      ],
+      "meaning": "a staged feature names a layer other than its SAE's",
+      "statuses": [
+        422
+      ]
+    },
+    "feature_out_of_range": {
+      "families": [
+        "steering"
+      ],
+      "meaning": "a feature index is outside the SAE's width",
+      "statuses": [
+        422
+      ]
+    },
+    "field_unknown": {
+      "families": [
+        "rules"
+      ],
+      "meaning": "a rule-set output names a field that does not exist",
+      "statuses": [
+        422
+      ]
+    },
+    "form_unavailable": {
+      "families": [
+        "rules"
+      ],
+      "meaning": "a signal's form is not in this engine",
+      "statuses": [
+        422
+      ]
+    },
+    "function_not_declared": {
+      "families": [
+        "code rules",
+        "rules"
+      ],
+      "meaning": "a case names a function the document does not declare",
+      "statuses": [
+        422
+      ]
+    },
+    "gate_ticket_missing": {
+      "families": [
+        "jlens"
+      ],
+      "meaning": "work naming a lens reached the worker without the gate's ticket",
+      "statuses": [
+        409
+      ]
+    },
+    "gpu_memory_insufficient": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "no card has the memory the capture needs now",
+      "statuses": [
+        409
+      ]
+    },
+    "hash_mismatch": {
+      "families": [
+        "judge prompts"
+      ],
+      "meaning": "the document's text does not hash to its stated hash",
+      "statuses": [
+        422
+      ]
+    },
+    "head_shape_mismatch": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "a head's tensors do not match the parent's shapes",
+      "statuses": [
+        422
+      ]
+    },
+    "head_tensors_required": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "a candidate head carries no tensors",
+      "statuses": [
+        422
+      ]
+    },
+    "heldout_history_unreadable": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "an earlier bundle's rows can no longer be read",
+      "statuses": [
+        409
+      ]
+    },
+    "heldout_overlaps_practice": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "the training view is a held-out split and cannot give practice rows",
+      "statuses": [
+        409
+      ]
+    },
+    "heldout_ref_mismatch": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "heldout_ref must equal the bundle's exactly",
+      "statuses": [
+        422
+      ]
+    },
+    "heldout_reused": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "held-out rows were already used by an earlier bundle of this probe",
+      "statuses": [
+        409
+      ]
+    },
+    "heldout_set_head_budget_exhausted": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "a held-out set would be read by too many distinct heads",
+      "statuses": [
+        409
+      ]
+    },
+    "heldout_uses_unavailable": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "miForge's held-out uses could not be read; nothing was queued",
+      "statuses": [
+        503
+      ]
+    },
+    "invalid_answer_form": {
+      "families": [
+        "judge prompts"
+      ],
+      "meaning": "the answer form is not valid",
+      "statuses": [
+        422
+      ]
+    },
+    "invalid_behaviour": {
+      "families": [
+        "judge prompts"
+      ],
+      "meaning": "the behaviour key is not well formed",
+      "statuses": [
+        422
+      ]
+    },
+    "invalid_endpoint": {
+      "families": [
+        "judge prompts"
+      ],
+      "meaning": "the judge endpoint is not valid",
+      "statuses": [
+        422
+      ]
+    },
+    "invalid_field": {
+      "families": [
+        "behaviours",
+        "blends",
+        "detectors",
+        "probe datasets",
+        "probe monitors",
+        "rules"
+      ],
+      "meaning": "a request field is not valid (the answer names the field)",
+      "statuses": [
+        422
+      ]
+    },
+    "invalid_field_map": {
+      "families": [
+        "judge prompts"
+      ],
+      "meaning": "the field map names targets that are not placeholders",
+      "statuses": [
+        422
+      ]
+    },
+    "invalid_key": {
+      "families": [
+        "behaviours"
+      ],
+      "meaning": "the behaviour key is not well formed",
+      "statuses": [
+        422
+      ]
+    },
+    "invalid_max_chars": {
+      "families": [
+        "judge prompts"
+      ],
+      "meaning": "max_chars is outside the allowed range",
+      "statuses": [
+        422
+      ]
+    },
+    "invalid_name": {
+      "families": [
+        "judge prompts"
+      ],
+      "meaning": "the prompt name is not well formed",
+      "statuses": [
+        422
+      ]
+    },
+    "invalid_template": {
+      "families": [
+        "judge prompts"
+      ],
+      "meaning": "the prompt template is not valid",
+      "statuses": [
+        422
+      ]
+    },
+    "invalid_version": {
+      "families": [
+        "judge prompts"
+      ],
+      "meaning": "the document's version is not a whole number from 1",
+      "statuses": [
+        422
+      ]
+    },
+    "jlens_band_report_missing": {
+      "families": [
+        "jlens"
+      ],
+      "meaning": "no band report is stored for this lens; compute one first",
+      "statuses": [
+        409
+      ]
+    },
+    "jlens_band_report_seed_missing": {
+      "families": [
+        "jlens"
+      ],
+      "meaning": "the stored band report records no control seed; recompute it",
+      "statuses": [
+        409
+      ]
+    },
+    "jlens_gate_record_needs_approval": {
+      "families": [
+        "jlens"
+      ],
+      "meaning": "an agent's gate record waits for the operator: send it to POST /jlens/gate-requests (record_jlens_gate)",
+      "statuses": [
+        403
+      ]
+    },
+    "jlens_gate_replication_unbound": {
+      "families": [
+        "jlens"
+      ],
+      "meaning": "a GO or GO-AT-LARGER-SCALE gate must cite a replication report measured on this lens file",
+      "statuses": [
+        409
+      ]
+    },
+    "jlens_gate_replication_unknown": {
+      "families": [
+        "jlens"
+      ],
+      "meaning": "no replication report with this id is stored for the lens",
+      "statuses": [
+        409
+      ]
+    },
+    "jlens_handoff_invalid": {
+      "families": [
+        "jlens"
+      ],
+      "meaning": "the handoff breaks a contract rule (named in `rule`)",
+      "reserved": "sent by the J-Lens handoff export (051-B: POST /jlens/artifacts/{slug}/handoffs and its task); the contract's validator and scoring registry (051-A) already define it",
+      "statuses": [
+        422
+      ]
+    },
+    "jlens_identity_unrecorded": {
+      "families": [
+        "jlens"
+      ],
+      "meaning": "the lens records no weights identity; a gate record or an export needs one, so refit the lens",
+      "statuses": [
+        409
+      ]
+    },
+    "jlens_lens_changed_since_queued": {
+      "families": [
+        "jlens"
+      ],
+      "meaning": "the lens changed after the work was queued; queue it again",
+      "statuses": [
+        409
+      ]
+    },
+    "jlens_merge_invalid": {
+      "families": [
+        "jlens"
+      ],
+      "meaning": "the merged artifact failed a CPU validation class; nothing was staged",
+      "statuses": [
+        422
+      ]
+    },
+    "jlens_merge_mismatch": {
+      "families": [
+        "jlens"
+      ],
+      "meaning": "the parts disagree on a recipe field or overlap in layers (named in `field`, each part's value in `values`); refit or leave one out",
+      "statuses": [
+        409
+      ]
+    },
+    "jlens_merge_refused": {
+      "families": [
+        "jlens"
+      ],
+      "meaning": "the parts cannot be merged: too few, one missing or unreadable, or a required recipe field unrecorded (named in `field`)",
+      "statuses": [
+        409
+      ]
+    },
+    "jlens_not_published": {
+      "families": [
+        "jlens"
+      ],
+      "meaning": "the lens has no publication; publish it to the Hub before a handoff",
+      "reserved": "sent by the J-Lens handoff export (051-B: POST /jlens/artifacts/{slug}/handoffs and its task); the contract's validator and scoring registry (051-A) already define it",
+      "statuses": [
+        409
+      ]
+    },
+    "jlens_override_lens_changed": {
+      "families": [
+        "jlens"
+      ],
+      "meaning": "the lens changed after the override was requested; request it again so the operator decides on this lens",
+      "statuses": [
+        409
+      ]
+    },
+    "jlens_override_not_found": {
+      "families": [
+        "jlens"
+      ],
+      "meaning": "no override grant has this approval id",
+      "statuses": [
+        404
+      ]
+    },
+    "jlens_override_reason_required": {
+      "families": [
+        "jlens"
+      ],
+      "meaning": "an override needs a non-empty reason",
+      "statuses": [
+        422
+      ]
+    },
+    "jlens_part_exists": {
+      "families": [
+        "jlens"
+      ],
+      "meaning": "a layer-group part is already kept under this part_label; choose another label or pass replace_part",
+      "statuses": [
+        409
+      ]
+    },
+    "jlens_profile_unvalidated": {
+      "families": [
+        "jlens"
+      ],
+      "meaning": "an intervention record is below rung 2 or not separated from control; acknowledge it with a reason",
+      "reserved": "sent by the J-Lens handoff export (051-B: POST /jlens/artifacts/{slug}/handoffs and its task); the contract's validator and scoring registry (051-A) already define it",
+      "statuses": [
+        409
+      ]
+    },
+    "jlens_publication_stale": {
+      "families": [
+        "jlens"
+      ],
+      "meaning": "the latest publication is of another lens file; publish this one",
+      "reserved": "sent by the J-Lens handoff export (051-B: POST /jlens/artifacts/{slug}/handoffs and its task); the contract's validator and scoring registry (051-A) already define it",
+      "statuses": [
+        409
+      ]
+    },
+    "jlens_replication_set_unknown": {
+      "families": [
+        "jlens"
+      ],
+      "meaning": "an evaluation set name is not one of the reference's six, or is named twice",
+      "statuses": [
+        422
+      ]
+    },
+    "jlens_replication_set_unpinned": {
+      "families": [
+        "jlens"
+      ],
+      "meaning": "an evaluation set names no dataset, or one downloaded without a recorded commit; download it pinned and name that dataset",
+      "statuses": [
+        404,
+        409
+      ]
+    },
+    "jlens_scoring_definition_unknown": {
+      "families": [
+        "jlens"
+      ],
+      "meaning": "the scoring definition id is not in the closed registry",
+      "reserved": "sent by the J-Lens handoff export (051-B: POST /jlens/artifacts/{slug}/handoffs and its task); the contract's validator and scoring registry (051-A) already define it",
+      "statuses": [
+        422
+      ]
+    },
+    "jlens_staging_occupied": {
+      "families": [
+        "jlens"
+      ],
+      "meaning": "the model's staging directory already holds a fit; re-validate it, or pass replace_staged",
+      "statuses": [
+        409
+      ]
+    },
+    "jlens_stale_lens": {
+      "families": [
+        "jlens"
+      ],
+      "meaning": "the lens was fitted on other weights than the model loads now; refit it",
+      "statuses": [
+        409
+      ]
+    },
+    "jlens_ungated": {
+      "families": [
+        "jlens"
+      ],
+      "meaning": "the lens has no open gate for this use (none, stale or NO-GO, or its identity is unrecorded); record a gate or run under an override",
+      "statuses": [
+        409
+      ]
+    },
+    "jlens_watchlist_incomplete": {
+      "families": [
+        "jlens"
+      ],
+      "meaning": "a watchlist's scoring block lacks a field (named in `field`)",
+      "reserved": "sent by the J-Lens handoff export (051-B: POST /jlens/artifacts/{slug}/handoffs and its task); the contract's validator and scoring registry (051-A) already define it",
+      "statuses": [
+        409
+      ]
+    },
+    "key_mismatch": {
+      "families": [
+        "behaviours"
+      ],
+      "meaning": "the probe detects another behaviour than this one",
+      "statuses": [
+        422
+      ]
+    },
+    "key_not_for_this_host": {
+      "families": [
+        "labeling"
+      ],
+      "meaning": "the stored OpenAI key is not bound to this endpoint's host",
+      "statuses": [
+        422
+      ]
+    },
+    "labels_disagree": {
+      "families": [
+        "blends"
+      ],
+      "meaning": "two members' labels differ on a view",
+      "statuses": [
+        409
+      ]
+    },
+    "layer_meaning_changed": {
+      "families": [
+        "probe monitors"
+      ],
+      "meaning": "the artefact's layer numbers no longer mean what they did; record it again",
+      "statuses": [
+        409
+      ]
+    },
+    "legacy_names_store_unavailable": {
+      "families": [
+        "system"
+      ],
+      "meaning": "the legacy-name report store is not available",
+      "statuses": [
+        503
+      ]
+    },
+    "lengths_not_recoverable": {
+      "families": [
+        "probe monitors"
+      ],
+      "meaning": "a per-length table cannot be re-scored: lengths were not kept",
+      "statuses": [
+        409
+      ]
+    },
+    "mcp_client_not_found": {
+      "families": [
+        "approvals"
+      ],
+      "meaning": "no connected MCP client has this id",
+      "statuses": [
+        404
+      ]
+    },
+    "mcp_clients_operator_only": {
+      "families": [
+        "approvals"
+      ],
+      "meaning": "connected MCP clients are listed, revoked and issued by the operator alone",
+      "statuses": [
+        403
+      ]
+    },
+    "member_identity_missing": {
+      "families": [
+        "detectors"
+      ],
+      "meaning": "members have no detector digest (no built definition)",
+      "statuses": [
+        409
+      ]
+    },
+    "member_not_in_family": {
+      "families": [
+        "behaviours"
+      ],
+      "meaning": "named probes do not exist or do not carry the behaviour key",
+      "statuses": [
+        422
+      ]
+    },
+    "member_retired_or_deleted": {
+      "families": [
+        "blends"
+      ],
+      "meaning": "the report named members now retired or deleted",
+      "statuses": [
+        409
+      ]
+    },
+    "member_scores_constant": {
+      "families": [
+        "blends"
+      ],
+      "meaning": "a member's blend-fit scores have zero spread",
+      "statuses": [
+        422
+      ]
+    },
+    "member_scores_missing": {
+      "families": [
+        "blends"
+      ],
+      "meaning": "members have no stored per-row scores on a view the blend needs",
+      "statuses": [
+        409
+      ]
+    },
+    "members_incompatible": {
+      "families": [
+        "blends"
+      ],
+      "meaning": "the members differ in a way a blend cannot combine",
+      "statuses": [
+        422
+      ]
+    },
+    "members_misaligned": {
+      "families": [
+        "blends"
+      ],
+      "meaning": "a member kept too few of the rows every member scored",
+      "statuses": [
+        409
+      ]
+    },
+    "members_too_few": {
+      "families": [
+        "blends"
+      ],
+      "meaning": "a blend needs at least two members",
+      "statuses": [
+        422
+      ]
+    },
+    "midataworks_error": {
+      "families": [
+        "judge prompts"
+      ],
+      "meaning": "miDataworks answered with an error",
+      "statuses": [
+        502
+      ]
+    },
+    "midataworks_not_connected": {
+      "families": [
+        "judge prompts"
+      ],
+      "meaning": "miDataworks is not connected to this miWorkbench",
+      "statuses": [
+        503
+      ]
+    },
+    "midataworks_unreachable": {
+      "families": [
+        "judge prompts"
+      ],
+      "meaning": "miDataworks did not answer",
+      "statuses": [
+        502
+      ]
+    },
+    "miforge_not_configured": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "miForge is not configured (MIFORGE_API_URL is not set)",
+      "statuses": [
+        503
+      ]
+    },
+    "miforge_unavailable": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "miForge could not be reached",
+      "statuses": [
+        503
+      ]
+    },
+    "millm_unavailable": {
+      "families": [
+        "spot checks"
+      ],
+      "meaning": "miServer is not reachable for the spot-check (frozen name, DR-60)",
+      "statuses": [
+        503
+      ]
+    },
+    "mismatch": {
+      "families": [
+        "approvals"
+      ],
+      "meaning": "the approved request does not match this call's route or payload",
+      "statuses": [
+        422
+      ]
+    },
+    "missing_evaluation": {
+      "families": [
+        "rules"
+      ],
+      "meaning": "the probe has no evaluation of the view with recorded positions",
+      "statuses": [
+        409
+      ]
+    },
+    "mixed_sae_within_layer": {
+      "families": [
+        "steering"
+      ],
+      "meaning": "one layer's features reference more than one SAE",
+      "statuses": [
+        422
+      ]
+    },
+    "model_ambiguous": {
+      "families": [
+        "steering"
+      ],
+      "meaning": "several models match this name or repository id; name one by id",
+      "statuses": [
+        422
+      ]
+    },
+    "model_files_not_on_disk": {
+      "families": [
+        "models"
+      ],
+      "meaning": "the model's files are not on disk; download it again",
+      "statuses": [
+        409
+      ]
+    },
+    "model_not_downloaded": {
+      "families": [
+        "probe monitors"
+      ],
+      "meaning": "the model is not downloaded on this deployment",
+      "statuses": [
+        409
+      ]
+    },
+    "model_not_found": {
+      "families": [
+        "probe monitors",
+        "steering"
+      ],
+      "meaning": "no such model",
+      "statuses": [
+        404
+      ]
+    },
+    "model_required": {
+      "families": [
+        "behaviours"
+      ],
+      "meaning": "the family has members on several models; name one",
+      "statuses": [
+        422
+      ]
+    },
+    "name_exists": {
+      "families": [
+        "judge prompts"
+      ],
+      "meaning": "a judge prompt by that name already exists",
+      "statuses": [
+        409
+      ]
+    },
+    "no_behaviour": {
+      "families": [
+        "rules"
+      ],
+      "meaning": "the probe names no behaviour",
+      "statuses": [
+        409
+      ]
+    },
+    "no_calibration_array": {
+      "families": [
+        "probe monitors"
+      ],
+      "meaning": "the probe has no stored calibration negatives",
+      "statuses": [
+        409
+      ]
+    },
+    "no_calibration_view": {
+      "families": [
+        "detectors",
+        "probe monitors",
+        "rules"
+      ],
+      "meaning": "the probe has no calibration view",
+      "statuses": [
+        409
+      ]
+    },
+    "no_change": {
+      "families": [
+        "behaviours"
+      ],
+      "meaning": "the text equals the current version's; nothing to version",
+      "statuses": [
+        422
+      ]
+    },
+    "no_primary_probe": {
+      "families": [
+        "spot checks"
+      ],
+      "meaning": "the behaviour has no primary probe",
+      "statuses": [
+        422
+      ]
+    },
+    "no_probe": {
+      "families": [
+        "detectors"
+      ],
+      "meaning": "no probe of the behaviour exists yet",
+      "statuses": [
+        404
+      ]
+    },
+    "no_rule_set": {
+      "families": [
+        "blends",
+        "detectors",
+        "rules"
+      ],
+      "meaning": "no rule set is available where one is needed",
+      "statuses": [
+        409,
+        422
+      ]
+    },
+    "no_suggested_blend": {
+      "families": [
+        "blends"
+      ],
+      "meaning": "no suggested blend for the behaviour on that model",
+      "statuses": [
+        404
+      ]
+    },
+    "no_token": {
+      "families": [
+        "behaviours"
+      ],
+      "meaning": "no Hugging Face token was given or stored",
+      "statuses": [
+        401
+      ]
+    },
+    "not_a_probe": {
+      "families": [
+        "blends"
+      ],
+      "meaning": "the id is a blend report, not a probe",
+      "statuses": [
+        404
+      ]
+    },
+    "not_archived": {
+      "families": [
+        "probe datasets"
+      ],
+      "meaning": "only an archived view can be deleted permanently",
+      "statuses": [
+        409
+      ]
+    },
+    "not_found": {
+      "families": [
+        "behaviours",
+        "blends",
+        "detectors",
+        "judge prompts",
+        "probe datasets",
+        "rules",
+        "spot checks"
+      ],
+      "meaning": "the named resource does not exist",
+      "statuses": [
+        404
+      ]
+    },
+    "not_linked": {
+      "families": [
+        "behaviours"
+      ],
+      "meaning": "the view has no explicit link to the behaviour",
+      "statuses": [
+        404
+      ]
+    },
+    "not_nfc": {
+      "families": [
+        "rules"
+      ],
+      "meaning": "a string in the rule set is not Unicode NFC",
+      "statuses": [
+        422
+      ]
+    },
+    "not_running": {
+      "families": [
+        "spot checks"
+      ],
+      "meaning": "the spot-check is no longer running",
+      "statuses": [
+        409
+      ]
+    },
+    "not_this_behaviours_task": {
+      "families": [
+        "behaviours"
+      ],
+      "meaning": "the task is not a family score of this behaviour",
+      "statuses": [
+        404
+      ]
+    },
+    "not_this_probes_task": {
+      "families": [
+        "probe monitors"
+      ],
+      "meaning": "the task is not a score of this probe",
+      "statuses": [
+        404
+      ]
+    },
+    "nothing_changed": {
+      "families": [
+        "judge prompts"
+      ],
+      "meaning": "the new version would send exactly what the old one sends",
+      "statuses": [
+        422
+      ]
+    },
+    "nothing_to_import": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "the run has no candidate to import",
+      "statuses": [
+        409
+      ]
+    },
+    "operator_or_service_only": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "an agent caller may not use this route",
+      "statuses": [
+        403
+      ]
+    },
+    "over_cap": {
+      "families": [
+        "behaviours",
+        "detectors",
+        "probe datasets",
+        "rules"
+      ],
+      "meaning": "a page or list size is over its cap",
+      "statuses": [
+        422
+      ]
+    },
+    "parent_tensors_not_accepted": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "a parent or baseline head may not carry tensors",
+      "statuses": [
+        422
+      ]
+    },
+    "patch_base_mismatch": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "the run's bundle or parent is not this miWorkbench's",
+      "statuses": [
+        409
+      ]
+    },
+    "patch_chain_unresolved": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "a chained patch is imported only on top of the patch it names",
+      "statuses": [
+        409
+      ]
+    },
+    "patch_hash_mismatch": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "the patch is not the run's (a hash differs)",
+      "statuses": [
+        422
+      ]
+    },
+    "patch_malformed": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "the patch or its arrays are malformed",
+      "statuses": [
+        422
+      ]
+    },
+    "patch_outside_limits": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "the patch changes tensors that are not editable",
+      "statuses": [
+        422
+      ]
+    },
+    "pattern_refused": {
+      "families": [
+        "rules"
+      ],
+      "meaning": "a signal's pattern is refused",
+      "statuses": [
+        422
+      ]
+    },
+    "pattern_too_large": {
+      "families": [
+        "rules"
+      ],
+      "meaning": "a signal's compiled pattern is over its memory cap",
+      "statuses": [
+        422
+      ]
+    },
+    "persistence_mismatch": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "the imported candidate did not read back as written; rolled back",
+      "statuses": [
+        500
+      ]
+    },
+    "persistence_mismatch_arithmetic_differs": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "this host's arithmetic differs; re-score here first",
+      "statuses": [
+        409
+      ]
+    },
+    "persistence_reference_missing": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "no score call scored exactly these tensors",
+      "statuses": [
+        409
+      ]
+    },
+    "positions_not_recorded": {
+      "families": [
+        "detectors",
+        "probe monitors"
+      ],
+      "meaning": "the evaluation has no recorded row positions",
+      "statuses": [
+        409
+      ]
+    },
+    "positions_not_recoverable": {
+      "families": [
+        "probe monitors"
+      ],
+      "meaning": "no contract window reproduces the run's scope",
+      "statuses": [
+        409
+      ]
+    },
+    "positive_from_required": {
+      "families": [
+        "judge prompts"
+      ],
+      "meaning": "say which rating and above means the behaviour is present",
+      "statuses": [
+        422
+      ]
+    },
+    "positive_verdicts_required": {
+      "families": [
+        "judge prompts"
+      ],
+      "meaning": "say which verdicts mean the behaviour is present",
+      "statuses": [
+        422
+      ]
+    },
+    "practice_capture_mismatch": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "the run's practice capture files are gone or differ",
+      "statuses": [
+        409
+      ]
+    },
+    "precision_mismatch": {
+      "families": [
+        "probe monitors"
+      ],
+      "meaning": "the request's precision differs from the probe's capture",
+      "statuses": [
+        409
+      ]
+    },
+    "primary_exists": {
+      "families": [
+        "behaviours"
+      ],
+      "meaning": "the behaviour already has a primary probe",
+      "statuses": [
+        409
+      ]
+    },
+    "primary_not_armed": {
+      "families": [
+        "spot checks"
+      ],
+      "meaning": "the primary probe is not armed in miServer",
+      "statuses": [
+        422
+      ]
+    },
+    "primary_sets_unknown": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "name one or more of the bundle's held-out sets as primary",
+      "statuses": [
+        422
+      ]
+    },
+    "probe_dataset_archived": {
+      "families": [
+        "judge prompts",
+        "probe datasets"
+      ],
+      "meaning": "the probe dataset view is archived",
+      "statuses": [
+        409
+      ]
+    },
+    "probe_not_found": {
+      "families": [
+        "behaviours",
+        "detectors",
+        "probe monitors",
+        "rules",
+        "wsp"
+      ],
+      "meaning": "no such probe",
+      "statuses": [
+        404
+      ]
+    },
+    "prompt_archived": {
+      "families": [
+        "judge prompts",
+        "spot checks"
+      ],
+      "meaning": "the judge prompt version is archived",
+      "statuses": [
+        409,
+        422
+      ]
+    },
+    "prompt_behaviour_mismatch": {
+      "families": [
+        "spot checks"
+      ],
+      "meaning": "the prompt judges another behaviour",
+      "statuses": [
+        422
+      ]
+    },
+    "prompt_changed": {
+      "families": [
+        "spot checks"
+      ],
+      "meaning": "the judge prompt changed since it was chosen",
+      "statuses": [
+        409
+      ]
+    },
+    "prompt_locked": {
+      "families": [
+        "judge prompts"
+      ],
+      "meaning": "the prompt has been used by runs; make a new version instead",
+      "statuses": [
+        409
+      ]
+    },
+    "prompt_not_found": {
+      "families": [
+        "spot checks"
+      ],
+      "meaning": "no such judge prompt",
+      "statuses": [
+        404
+      ]
+    },
+    "prompt_template_ambiguous": {
+      "families": [
+        "steering"
+      ],
+      "meaning": "several prompt templates share this name; name one by id",
+      "statuses": [
+        422
+      ]
+    },
+    "prompt_template_not_found": {
+      "families": [
+        "steering"
+      ],
+      "meaning": "no prompt template has this id or name",
+      "statuses": [
+        404
+      ]
+    },
+    "prompts_empty": {
+      "families": [
+        "steering"
+      ],
+      "meaning": "the staged setup has no non-empty prompt",
+      "statuses": [
+        422
+      ]
+    },
+    "prompts_required": {
+      "families": [
+        "steering"
+      ],
+      "meaning": "a staged setup names exactly one of a prompt template or prompts",
+      "statuses": [
+        422
+      ]
+    },
+    "prune_policy_needs_approval": {
+      "families": [
+        "settings"
+      ],
+      "meaning": "a checkpoint-pruning setting waits for the operator's approval; set it with PUT /settings, which files the request",
+      "reserved": "retired with PUT /settings/bulk, the one route that sent it (PW3 Q-E3 (a), ENH-015 train): kept so the v1 document loses no code",
+      "statuses": [
+        403
+      ]
+    },
+    "purge_blocked": {
+      "families": [
+        "probe datasets"
+      ],
+      "meaning": "the view is still used; its blockers are listed",
+      "statuses": [
+        409
+      ]
+    },
+    "purge_operator_only": {
+      "families": [
+        "probe datasets"
+      ],
+      "meaning": "permanent delete is the operator's alone",
+      "statuses": [
+        403
+      ]
+    },
+    "purge_raced": {
+      "families": [
+        "probe datasets"
+      ],
+      "meaning": "the view changed during the purge; nothing was deleted",
+      "statuses": [
+        409
+      ]
+    },
+    "reason_required": {
+      "families": [
+        "code rules"
+      ],
+      "meaning": "a decision on operator code needs a reason",
+      "statuses": [
+        422
+      ]
+    },
+    "render_mismatch": {
+      "families": [
+        "probe monitors"
+      ],
+      "meaning": "the probe's render differs from the one it was captured with",
+      "statuses": [
+        409
+      ]
+    },
+    "report_in_use": {
+      "families": [
+        "blends"
+      ],
+      "meaning": "the report backs the current suggested blend",
+      "statuses": [
+        409
+      ]
+    },
+    "report_not_done": {
+      "families": [
+        "blends"
+      ],
+      "meaning": "the blend report has not completed",
+      "statuses": [
+        409
+      ]
+    },
+    "report_not_of_behaviour": {
+      "families": [
+        "behaviours",
+        "blends",
+        "detectors"
+      ],
+      "meaning": "the report is of another behaviour",
+      "statuses": [
+        422
+      ]
+    },
+    "rows_moved": {
+      "families": [
+        "probe monitors"
+      ],
+      "meaning": "the view's rows moved since the evaluation; its rows cannot be joined",
+      "statuses": [
+        409
+      ]
+    },
+    "rows_not_on_disk": {
+      "families": [
+        "datasets"
+      ],
+      "meaning": "the dataset's rows are not on disk",
+      "statuses": [
+        409
+      ]
+    },
+    "rows_pruned": {
+      "families": [
+        "blends"
+      ],
+      "meaning": "the report's per-row values were pruned",
+      "statuses": [
+        409
+      ]
+    },
+    "rows_unreadable": {
+      "families": [
+        "judge prompts"
+      ],
+      "meaning": "the view's rows could not be read",
+      "statuses": [
+        422
+      ]
+    },
+    "rubric_field_unmapped": {
+      "families": [
+        "judge prompts"
+      ],
+      "meaning": "the rubric uses a field with no mapping",
+      "statuses": [
+        422
+      ]
+    },
+    "rubric_messages_unsupported": {
+      "families": [
+        "judge prompts"
+      ],
+      "meaning": "only one system and one user message can be imported",
+      "statuses": [
+        422
+      ]
+    },
+    "rubric_no_system": {
+      "families": [
+        "judge prompts"
+      ],
+      "meaning": "the rubric has no system message",
+      "statuses": [
+        422
+      ]
+    },
+    "rubric_not_found": {
+      "families": [
+        "judge prompts"
+      ],
+      "meaning": "miDataworks has no such rubric",
+      "statuses": [
+        404
+      ]
+    },
+    "rubric_parser_unsupported": {
+      "families": [
+        "judge prompts"
+      ],
+      "meaning": "the rubric's parser has no mapping",
+      "statuses": [
+        422
+      ]
+    },
+    "rubric_style_unsupported": {
+      "families": [
+        "judge prompts"
+      ],
+      "meaning": "only binary and pointwise rubrics can be imported",
+      "statuses": [
+        422
+      ]
+    },
+    "rubric_unmappable": {
+      "families": [
+        "judge prompts"
+      ],
+      "meaning": "the rubric cannot be mapped to a judge prompt",
+      "statuses": [
+        422
+      ]
+    },
+    "rule_choice_omits_recommendation": {
+      "families": [
+        "probe monitors"
+      ],
+      "meaning": "the run omits a recommended rule without an acknowledgement",
+      "statuses": [
+        422
+      ]
+    },
+    "rule_set_behaviour_mismatch": {
+      "families": [
+        "rules"
+      ],
+      "meaning": "the rule set is for another behaviour",
+      "statuses": [
+        422
+      ]
+    },
+    "rule_set_cases_failed": {
+      "families": [
+        "rules"
+      ],
+      "meaning": "the rule set's own cases fail on this engine",
+      "statuses": [
+        422
+      ]
+    },
+    "rule_set_digest_mismatch": {
+      "families": [
+        "rules"
+      ],
+      "meaning": "the rule set does not hash to the named digest",
+      "statuses": [
+        422
+      ]
+    },
+    "rule_set_invalid": {
+      "families": [
+        "rules"
+      ],
+      "meaning": "the rule set document is not valid",
+      "statuses": [
+        422
+      ]
+    },
+    "rule_set_missing": {
+      "families": [
+        "detectors",
+        "rules"
+      ],
+      "meaning": "the rule set named is not stored here",
+      "statuses": [
+        409,
+        500
+      ]
+    },
+    "rule_set_not_listed": {
+      "families": [
+        "probe datasets"
+      ],
+      "meaning": "the rule set is not in the manifest's rule-set listing",
+      "statuses": [
+        422
+      ]
+    },
+    "rule_set_unresolvable": {
+      "families": [
+        "rules"
+      ],
+      "meaning": "the rule set could not be read from miDataworks; send it inline",
+      "statuses": [
+        503
+      ]
+    },
+    "rule_signal_error": {
+      "families": [
+        "rules"
+      ],
+      "meaning": "a signal failed on this input",
+      "statuses": [
+        422
+      ]
+    },
+    "rule_verdicts_missing": {
+      "families": [
+        "blends"
+      ],
+      "meaning": "the rule set's verdicts are not cached for some views",
+      "statuses": [
+        409
+      ]
+    },
+    "rules_spend_budget": {
+      "families": [
+        "rules"
+      ],
+      "meaning": "the rules alone flag too many calibration negatives for the target",
+      "statuses": [
+        422
+      ]
+    },
+    "run_document_invalid": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "the run document is not valid",
+      "statuses": [
+        422
+      ]
+    },
+    "run_gone": {
+      "families": [
+        "probe monitors",
+        "rules"
+      ],
+      "meaning": "the probe's run row is gone",
+      "statuses": [
+        409
+      ]
+    },
+    "run_not_evaluated": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "the run has no verdict",
+      "statuses": [
+        409
+      ]
+    },
+    "run_sha256_mismatch": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "run_sha256 does not reproduce from the document",
+      "statuses": [
+        422
+      ]
+    },
+    "runner_contract_unknown": {
+      "families": [
+        "rules"
+      ],
+      "meaning": "a code rule names a runner format this engine does not serve",
+      "statuses": [
+        422
+      ]
+    },
+    "runner_refused_cases": {
+      "families": [
+        "code rules"
+      ],
+      "meaning": "the runner could not run the code's own cases",
+      "statuses": [
+        422,
+        503
+      ]
+    },
+    "runner_unavailable": {
+      "families": [
+        "blends",
+        "code rules"
+      ],
+      "meaning": "this miWorkbench has no operator-code runner",
+      "statuses": [
+        409
+      ]
+    },
+    "running": {
+      "families": [
+        "spot checks"
+      ],
+      "meaning": "cancel the spot-check before deleting it",
+      "statuses": [
+        409
+      ]
+    },
+    "sae_ambiguous": {
+      "families": [
+        "steering"
+      ],
+      "meaning": "several SAEs share this display name; name one by id",
+      "statuses": [
+        422
+      ]
+    },
+    "sae_has_no_layer": {
+      "families": [
+        "steering"
+      ],
+      "meaning": "the SAE records no layer, so the Steering page cannot steer it",
+      "statuses": [
+        422
+      ]
+    },
+    "sae_layer_mismatch": {
+      "families": [
+        "steering"
+      ],
+      "meaning": "a feature is routed to an SAE trained on another layer",
+      "statuses": [
+        422
+      ]
+    },
+    "sae_model_mismatch": {
+      "families": [
+        "steering"
+      ],
+      "meaning": "the SAE belongs to another model than the one named",
+      "statuses": [
+        422
+      ]
+    },
+    "sae_not_found": {
+      "families": [
+        "steering"
+      ],
+      "meaning": "no SAE has this id or display name (a staged steering setup)",
+      "statuses": [
+        404
+      ]
+    },
+    "sae_not_ready": {
+      "families": [
+        "steering"
+      ],
+      "meaning": "the SAE is not ready (still downloading, converting or failed)",
+      "statuses": [
+        422
+      ]
+    },
+    "sae_records_no_model": {
+      "families": [
+        "steering"
+      ],
+      "meaning": "the SAE records no model row; name the model",
+      "statuses": [
+        422
+      ]
+    },
+    "score_timeout": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "the score call ran past its timeout; nothing was recorded",
+      "statuses": [
+        503
+      ]
+    },
+    "scorer_busy": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "a score call is running; retry shortly",
+      "statuses": [
+        429
+      ]
+    },
+    "settings_operator_only": {
+      "families": [
+        "settings"
+      ],
+      "meaning": "this setting is the operator's; an agent cannot change it",
+      "statuses": [
+        403
+      ]
+    },
+    "size": {
+      "families": [
+        "spot checks"
+      ],
+      "meaning": "the spot-check size is out of range",
+      "statuses": [
+        422
+      ]
+    },
+    "span_needs_text": {
+      "families": [
+        "probe monitors"
+      ],
+      "meaning": "a span column's row is not plain text",
+      "statuses": [
+        422
+      ]
+    },
+    "span_out_of_range": {
+      "families": [
+        "probe monitors"
+      ],
+      "meaning": "a span lies outside its row's text",
+      "statuses": [
+        422
+      ]
+    },
+    "span_unreadable": {
+      "families": [
+        "probe monitors"
+      ],
+      "meaning": "a span cell cannot be read as offsets",
+      "statuses": [
+        422
+      ]
+    },
+    "split_changed": {
+      "families": [
+        "rules"
+      ],
+      "meaning": "the view's split changed since it was registered",
+      "statuses": [
+        409
+      ]
+    },
+    "spot_check_pin_operator_only": {
+      "families": [
+        "probe monitors"
+      ],
+      "meaning": "keeping or releasing a spot-check's recorded text is the operator's alone",
+      "statuses": [
+        403
+      ]
+    },
+    "staged_setup_not_found": {
+      "families": [
+        "steering"
+      ],
+      "meaning": "no staged steering setup has this id",
+      "statuses": [
+        404
+      ]
+    },
+    "stale_base_version": {
+      "families": [
+        "behaviours"
+      ],
+      "meaning": "the base version is not the current one; read it again",
+      "statuses": [
+        409
+      ]
+    },
+    "sub_question_mismatch": {
+      "families": [
+        "probe monitors"
+      ],
+      "meaning": "the evaluation view answers another sub-question",
+      "statuses": [
+        422
+      ]
+    },
+    "sub_question_not_declared": {
+      "families": [
+        "probe monitors"
+      ],
+      "meaning": "the behaviour version does not declare that sub-question",
+      "statuses": [
+        422
+      ]
+    },
+    "sub_question_undeclared": {
+      "families": [
+        "probe monitors"
+      ],
+      "meaning": "the behaviour is not catalogued, so declares no sub-question",
+      "statuses": [
+        422
+      ]
+    },
+    "target_fpr_invalid": {
+      "families": [
+        "probe monitors"
+      ],
+      "meaning": "the target false-positive rate is not valid",
+      "statuses": [
+        422
+      ]
+    },
+    "target_fpr_unaffordable": {
+      "families": [
+        "probe monitors"
+      ],
+      "meaning": "the negatives cannot express that false-positive rate",
+      "statuses": [
+        422
+      ]
+    },
+    "test_view_is_member_training_view": {
+      "families": [
+        "blends"
+      ],
+      "meaning": "a test view is a member probe's training view",
+      "statuses": [
+        422
+      ]
+    },
+    "token_rejected": {
+      "families": [
+        "behaviours"
+      ],
+      "meaning": "Hugging Face rejected the token",
+      "statuses": [
+        401
+      ]
+    },
+    "too_many_heads": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "the score call carries more heads than allowed",
+      "statuses": [
+        422
+      ]
+    },
+    "too_many_saes": {
+      "families": [
+        "steering"
+      ],
+      "meaning": "the allocation references more SAEs than the cap",
+      "statuses": [
+        422
+      ]
+    },
+    "too_many_values": {
+      "families": [
+        "probe datasets"
+      ],
+      "meaning": "a grouping column has more distinct values than allowed",
+      "statuses": [
+        422
+      ]
+    },
+    "training_view_unconfirmed": {
+      "families": [
+        "behaviours"
+      ],
+      "meaning": "the probe's training view's labels are not confirmed",
+      "statuses": [
+        422
+      ]
+    },
+    "truncation_backfill_mismatch": {
+      "families": [
+        "probe monitors"
+      ],
+      "meaning": "the evaluation's stored arrays are not aligned",
+      "statuses": [
+        409
+      ]
+    },
+    "truncation_backfill_unavailable": {
+      "families": [
+        "probe monitors"
+      ],
+      "meaning": "the evaluation predates the arrays a backfill needs",
+      "statuses": [
+        409
+      ]
+    },
+    "union_not_measured": {
+      "families": [
+        "detectors"
+      ],
+      "meaning": "the union has no realised false-positive rate",
+      "statuses": [
+        409
+      ]
+    },
+    "union_over_budget": {
+      "families": [
+        "detectors"
+      ],
+      "meaning": "the union fires over its target; acknowledge to export",
+      "statuses": [
+        409
+      ]
+    },
+    "unknown_body_field": {
+      "families": [
+        "approvals"
+      ],
+      "meaning": "the body names a field the route does not declare",
+      "statuses": [
+        422
+      ]
+    },
+    "unknown_legacy_name": {
+      "families": [
+        "system"
+      ],
+      "meaning": "the reported name is not a legacy name",
+      "statuses": [
+        422
+      ]
+    },
+    "unknown_query_field": {
+      "families": [
+        "approvals"
+      ],
+      "meaning": "the query names a field the route does not declare",
+      "statuses": [
+        422
+      ]
+    },
+    "unknown_reporter": {
+      "families": [
+        "system"
+      ],
+      "meaning": "the reporter is not a known app",
+      "statuses": [
+        422
+      ]
+    },
+    "unsafe_integer": {
+      "families": [
+        "rules"
+      ],
+      "meaning": "the document cannot be canonicalised (an integer is out of the safe range)",
+      "statuses": [
+        422
+      ]
+    },
+    "validation_failed": {
+      "families": [
+        "wsp"
+      ],
+      "meaning": "the experiment request is not valid",
+      "statuses": [
+        422
+      ]
+    },
+    "validator_params_invalid": {
+      "families": [
+        "rules"
+      ],
+      "meaning": "a validator's parameters are refused",
+      "statuses": [
+        422
+      ]
+    },
+    "validator_unknown": {
+      "families": [
+        "rules"
+      ],
+      "meaning": "a validator is not in this engine",
+      "statuses": [
+        422
+      ]
+    },
+    "version_exists": {
+      "families": [
+        "judge prompts"
+      ],
+      "meaning": "that version already exists with different content",
+      "statuses": [
+        409
+      ]
+    },
+    "version_immutable": {
+      "families": [
+        "behaviours"
+      ],
+      "meaning": "a published version cannot be changed; make a new one",
+      "statuses": [
+        409
+      ]
+    },
+    "version_not_found": {
+      "families": [
+        "detectors",
+        "probe monitors"
+      ],
+      "meaning": "the behaviour has no such version",
+      "statuses": [
+        404
+      ]
+    },
+    "veto_scope_needs_verdict_kind": {
+      "families": [
+        "blends",
+        "detectors"
+      ],
+      "meaning": "a veto scoped to some members needs a verdict-kind candidate",
+      "statuses": [
+        422
+      ]
+    },
+    "veto_scope_not_members": {
+      "families": [
+        "blends"
+      ],
+      "meaning": "veto_scope names probes that are not members",
+      "statuses": [
+        422
+      ]
+    },
+    "view_ambiguous": {
+      "families": [
+        "blends"
+      ],
+      "meaning": "several views have that role; name one",
+      "statuses": [
+        422
+      ]
+    },
+    "view_archived": {
+      "families": [
+        "blends"
+      ],
+      "meaning": "a view the blend needs is archived",
+      "statuses": [
+        409
+      ]
+    },
+    "view_gone": {
+      "families": [
+        "probe monitors"
+      ],
+      "meaning": "the view the evaluation ran on is gone",
+      "statuses": [
+        409
+      ]
+    },
+    "view_missing": {
+      "families": [
+        "blends"
+      ],
+      "meaning": "no unarchived view has the needed role",
+      "statuses": [
+        422
+      ]
+    },
+    "view_not_found": {
+      "families": [
+        "detectors",
+        "wsp"
+      ],
+      "meaning": "no such view",
+      "statuses": [
+        404
+      ]
+    },
+    "view_not_in_report": {
+      "families": [
+        "blends"
+      ],
+      "meaning": "the view is not one of the report's views",
+      "statuses": [
+        422
+      ]
+    },
+    "windows_scored_nothing": {
+      "families": [
+        "probe monitors"
+      ],
+      "meaning": "re-scoring the windows produced no thresholds",
+      "statuses": [
+        409
+      ]
+    },
+    "wrong_format": {
+      "families": [
+        "judge prompts"
+      ],
+      "meaning": "the document is not in the expected format",
+      "statuses": [
+        422
+      ]
+    }
+  },
+  "content_sha256": "82d49d119d036c4e82c2a9db5d025452525b042f32c3708b3fa97395a6a0b68a",
+  "description": "GENERATED from src/core/error_codes.py (miWorkbench's error-code registry); do not edit by hand. Regenerate with MIWORKBENCH_WRITE_CONTRACTS=1 on tests/unit/test_error_codes_document.py. An error code is the `code` of an HTTP error answer (4xx or 5xx) whose `detail` is an object: {\"detail\": {\"code\": <code>, \"message\": ..., ...}}. `codes` maps each code to the statuses it is sent with, a one-line meaning, the route families that send it and, for a code no route sends today, `reserved` (why it stays listed). `$defs.code` is the same codes as an enum. Not listed: FastAPI's own 422 (its `detail` is a list and has no code), a string `detail`, codes inside a 2xx body, and MCP tool answers. A refusal whose `detail` carries a relay's marker (`relayed`) is that app's own code. A new code is additive; a code that disappears is breaking and needs miworkbench-error-codes-v2.json beside this file.",
+  "families": {
+    "approvals": "the approval gate and the approvals queue (`/api/v1/mcp/approvals`, every gated route)",
+    "behaviours": "the behaviour catalogue, its versions, views, probe roles and probe families",
+    "blends": "probe blend reports and suggested blends",
+    "code rules": "operator code rules and their isolated runner",
+    "datasets": "datasets and their rows",
+    "detectors": "detector success reports, behaviour verdicts, breakdowns and cross-model comparisons",
+    "features": "SAE features, their labels and feature groups",
+    "jlens": "J-Lens lenses: the Phase-0 gate, its overrides, weights identity, replication and every gated use (050)",
+    "judge prompts": "the judge-prompt library, rubric imports and judge runs",
+    "labeling": "labeling and the provider keys it uses",
+    "models": "models, their files on disk and Hugging Face access",
+    "probe datasets": "probe dataset views: registration, columns, archive and purge",
+    "probe monitors": "probe training, evaluation, recalibration, scoring and backfills",
+    "rules": "rule sets and rules evaluations",
+    "saes": "SAEs and the cluster profiles bound to them",
+    "settings": "runtime settings and stored settings",
+    "spot checks": "session spot-checks against miServer",
+    "steering": "steering tasks and multi-layer allocation",
+    "system": "system routes (legacy-name reports)",
+    "wsp": "weight-space programming: captures, bundles, scoring, experiments and candidate imports"
+  },
+  "kind": "miworkbench.error-codes/v1",
+  "relayed": {
+    "miforge": {
+      "families": [
+        "wsp"
+      ],
+      "marker": {
+        "decide_in": "miforge"
+      },
+      "meaning": "miForge's own refusal of a weight-space experiment, relayed with miForge's code and status (a 5xx from miForge is relayed as 409)"
+    }
+  },
+  "revision": 15,
+  "title": "miWorkbench error codes"
+}

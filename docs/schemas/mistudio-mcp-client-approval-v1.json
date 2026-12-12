@@ -1,0 +1,1685 @@
+{
+  "$defs": {
+    "AuthorizationCode": {
+      "description": "<app prefix>_ac_ then 43 base64url characters. Single use, 60 seconds, stored hashed.",
+      "pattern": "^(mwb|mdw|mfg)_ac_[A-Za-z0-9_-]{43}$",
+      "type": "string"
+    },
+    "AuthorizationRedirectError": {
+      "additionalProperties": false,
+      "description": "The query added to the registered redirect_uri for a refusal once client_id and redirect_uri are valid (RFC 6749 §4.1.2.1). `state` is present exactly when the request carried one. Deny and expiry use access_denied. Before client_id and redirect_uri are proven, nothing is redirected: the answer is 400 with an OAuthErrorAnswer (RFC 6749 §4.1.2.1 first paragraph).",
+      "properties": {
+        "error": {
+          "enum": [
+            "invalid_request",
+            "unsupported_response_type",
+            "invalid_scope",
+            "access_denied",
+            "temporarily_unavailable",
+            "invalid_target",
+            "server_error"
+          ]
+        },
+        "error_description": {
+          "type": "string"
+        },
+        "iss": {
+          "$ref": "#/$defs/Origin"
+        },
+        "state": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "error",
+        "iss"
+      ],
+      "type": "object"
+    },
+    "AuthorizationRedirectSuccess": {
+      "additionalProperties": false,
+      "description": "The query added to the registered redirect_uri by GET {origin}/authorize/continue after Approve (RFC 6749 §4.1.2; RFC 9207 §2 `iss`).",
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/AuthorizationCode"
+        },
+        "iss": {
+          "$ref": "#/$defs/Origin"
+        },
+        "state": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "state",
+        "iss"
+      ],
+      "type": "object"
+    },
+    "AuthorizationRequest": {
+      "description": "The query of GET {origin}/authorize (RFC 6749 §4.1.1, RFC 7636 §4.3, RFC 8707 §2). `resource` is optional because Codex sends it only when configured; when absent the code is bound to the origin's own resource.",
+      "properties": {
+        "client_id": {
+          "$ref": "#/$defs/ClientId"
+        },
+        "code_challenge": {
+          "$ref": "#/$defs/CodeChallenge"
+        },
+        "code_challenge_method": {
+          "const": "S256"
+        },
+        "redirect_uri": {
+          "type": "string"
+        },
+        "resource": {
+          "type": "string"
+        },
+        "response_type": {
+          "const": "code"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "state": {
+          "maxLength": 500,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "response_type",
+        "client_id",
+        "redirect_uri",
+        "code_challenge",
+        "code_challenge_method",
+        "state"
+      ],
+      "type": "object"
+    },
+    "AuthorizationServerMetadata": {
+      "description": "RFC 8414 §2, served by the backend at {origin}/.well-known/oauth-authorization-server. The issuer is the origin itself, so no path insertion applies (MCP 2026-07-28 Authorization Server Discovery). Every endpoint is the issuer followed by the path in `constants.paths`.",
+      "properties": {
+        "authorization_endpoint": {
+          "type": "string"
+        },
+        "authorization_response_iss_parameter_supported": {
+          "const": true
+        },
+        "client_id_metadata_document_supported": {
+          "const": false
+        },
+        "code_challenge_methods_supported": {
+          "const": [
+            "S256"
+          ],
+          "type": "array"
+        },
+        "grant_types_supported": {
+          "const": [
+            "authorization_code",
+            "refresh_token"
+          ],
+          "type": "array"
+        },
+        "issuer": {
+          "$ref": "#/$defs/Origin"
+        },
+        "registration_endpoint": {
+          "type": "string"
+        },
+        "response_types_supported": {
+          "const": [
+            "code"
+          ],
+          "type": "array"
+        },
+        "revocation_endpoint": {
+          "type": "string"
+        },
+        "revocation_endpoint_auth_methods_supported": {
+          "const": [
+            "none"
+          ],
+          "type": "array"
+        },
+        "scopes_supported": {
+          "const": [
+            "full"
+          ],
+          "type": "array"
+        },
+        "service_documentation": {
+          "type": "string"
+        },
+        "token_endpoint": {
+          "type": "string"
+        },
+        "token_endpoint_auth_methods_supported": {
+          "const": [
+            "none"
+          ],
+          "type": "array"
+        }
+      },
+      "required": [
+        "issuer",
+        "authorization_endpoint",
+        "token_endpoint",
+        "registration_endpoint",
+        "revocation_endpoint",
+        "scopes_supported",
+        "response_types_supported",
+        "grant_types_supported",
+        "token_endpoint_auth_methods_supported",
+        "revocation_endpoint_auth_methods_supported",
+        "code_challenge_methods_supported",
+        "authorization_response_iss_parameter_supported"
+      ],
+      "type": "object"
+    },
+    "AuthorizeHandleQuery": {
+      "additionalProperties": false,
+      "description": "The query of GET {origin}/authorize/status and GET {origin}/authorize/continue.",
+      "properties": {
+        "handle": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "handle"
+      ],
+      "type": "object"
+    },
+    "AuthorizePendingAnswer": {
+      "allOf": [
+        {
+          "properties": {
+            "approval_id": {
+              "type": "string"
+            },
+            "decide_in": {
+              "description": "The app whose Approvals page decides (its app id).",
+              "type": "string"
+            },
+            "expires_at": {
+              "description": "ISO 8601 date-time with an offset (UTC).",
+              "type": "string"
+            },
+            "handle": {
+              "pattern": "^[A-Za-z0-9_-]{43}$",
+              "type": "string"
+            },
+            "status": {
+              "const": "pending"
+            }
+          },
+          "required": [
+            "handle",
+            "approval_id",
+            "status",
+            "expires_at",
+            "decide_in"
+          ],
+          "type": "object"
+        },
+        {
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "access_token"
+                ]
+              },
+              {
+                "required": [
+                  "refresh_token"
+                ]
+              },
+              {
+                "required": [
+                  "code"
+                ]
+              },
+              {
+                "required": [
+                  "code_verifier"
+                ]
+              },
+              {
+                "required": [
+                  "client_secret"
+                ]
+              },
+              {
+                "required": [
+                  "key"
+                ]
+              },
+              {
+                "required": [
+                  "token"
+                ]
+              },
+              {
+                "required": [
+                  "token_hash"
+                ]
+              },
+              {
+                "required": [
+                  "access_token_hash"
+                ]
+              },
+              {
+                "required": [
+                  "refresh_token_hash"
+                ]
+              },
+              {
+                "required": [
+                  "key_hash"
+                ]
+              },
+              {
+                "required": [
+                  "code_hash"
+                ]
+              },
+              {
+                "required": [
+                  "state"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "description": "GET {origin}/authorize with `Accept: application/json` answers this with status 202 once the request is filed; a browser (Accept: text/html) gets the waiting page with status 200, which carries the same `handle`. The handle is an opaque, unguessable reference to the pending authorization; it is not a credential."
+    },
+    "AuthorizeStatusAnswer": {
+      "allOf": [
+        {
+          "properties": {
+            "decide_in": {
+              "type": "string"
+            },
+            "expires_at": {
+              "description": "ISO 8601 date-time with an offset (UTC).",
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "pending",
+                "approved",
+                "denied",
+                "expired",
+                "completed"
+              ]
+            }
+          },
+          "required": [
+            "status",
+            "expires_at",
+            "decide_in"
+          ],
+          "type": "object"
+        },
+        {
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "access_token"
+                ]
+              },
+              {
+                "required": [
+                  "refresh_token"
+                ]
+              },
+              {
+                "required": [
+                  "code"
+                ]
+              },
+              {
+                "required": [
+                  "code_verifier"
+                ]
+              },
+              {
+                "required": [
+                  "client_secret"
+                ]
+              },
+              {
+                "required": [
+                  "key"
+                ]
+              },
+              {
+                "required": [
+                  "token"
+                ]
+              },
+              {
+                "required": [
+                  "token_hash"
+                ]
+              },
+              {
+                "required": [
+                  "access_token_hash"
+                ]
+              },
+              {
+                "required": [
+                  "refresh_token_hash"
+                ]
+              },
+              {
+                "required": [
+                  "key_hash"
+                ]
+              },
+              {
+                "required": [
+                  "code_hash"
+                ]
+              },
+              {
+                "required": [
+                  "state"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "description": "GET {origin}/authorize/status?handle=… (the waiting page polls it). When `status` is approved, denied or expired the page navigates to {origin}/authorize/continue?handle=…, which answers 302 to the redirect_uri."
+    },
+    "ClientConnectionApproval": {
+      "allOf": [
+        {
+          "properties": {
+            "action": {
+              "const": "mcp_client_connect"
+            },
+            "approval_id": {
+              "type": "string"
+            },
+            "client_id": {
+              "$ref": "#/$defs/ClientId"
+            },
+            "client_name": {
+              "type": "string"
+            },
+            "decided_at": {
+              "anyOf": [
+                {
+                  "description": "ISO 8601 date-time with an offset (UTC).",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "decided_by": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "expires_at": {
+              "description": "requested_at + lifetimes.approval_pending_seconds (600).",
+              "type": "string"
+            },
+            "issuer": {
+              "$ref": "#/$defs/Origin"
+            },
+            "redirect_is_loopback": {
+              "type": "boolean"
+            },
+            "redirect_uri": {
+              "type": "string"
+            },
+            "requested_at": {
+              "description": "ISO 8601 date-time with an offset (UTC).",
+              "type": "string"
+            },
+            "resource": {
+              "$ref": "#/$defs/Resource"
+            },
+            "scope": {
+              "$ref": "#/$defs/Scope"
+            },
+            "source_address": {
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "pending",
+                "approved",
+                "denied",
+                "expired"
+              ]
+            },
+            "user_agent": {
+              "type": "string"
+            },
+            "warnings": {
+              "description": "non_loopback_redirect exactly when redirect_is_loopback is false (FR-7, D10).",
+              "items": {
+                "enum": [
+                  "non_loopback_redirect"
+                ]
+              },
+              "type": "array",
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "approval_id",
+            "action",
+            "status",
+            "client_id",
+            "client_name",
+            "redirect_uri",
+            "redirect_is_loopback",
+            "warnings",
+            "source_address",
+            "user_agent",
+            "scope",
+            "resource",
+            "issuer",
+            "requested_at",
+            "expires_at",
+            "decided_by",
+            "decided_at"
+          ],
+          "type": "object"
+        },
+        {
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "access_token"
+                ]
+              },
+              {
+                "required": [
+                  "refresh_token"
+                ]
+              },
+              {
+                "required": [
+                  "code"
+                ]
+              },
+              {
+                "required": [
+                  "code_verifier"
+                ]
+              },
+              {
+                "required": [
+                  "client_secret"
+                ]
+              },
+              {
+                "required": [
+                  "key"
+                ]
+              },
+              {
+                "required": [
+                  "token"
+                ]
+              },
+              {
+                "required": [
+                  "token_hash"
+                ]
+              },
+              {
+                "required": [
+                  "access_token_hash"
+                ]
+              },
+              {
+                "required": [
+                  "refresh_token_hash"
+                ]
+              },
+              {
+                "required": [
+                  "key_hash"
+                ]
+              },
+              {
+                "required": [
+                  "code_hash"
+                ]
+              },
+              {
+                "required": [
+                  "state"
+                ]
+              },
+              {
+                "required": [
+                  "code_challenge"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "description": "The client-connection request filed in the app's own approvals queue by GET /authorize (FR-6, FR-7, D10). Shown in the Approvals page and banner like every approval. Decided only by the operator in the app's UI: the decision route refuses any request that carries the app's agent header (FR-8), and no MCP tool lists or decides it (BR-10). It never carries a token, code, verifier, PKCE challenge or the client's `state`."
+    },
+    "ClientId": {
+      "description": "<app prefix>_cl_ then 22 base64url characters (16 random bytes).",
+      "pattern": "^(mwb|mdw|mfg)_cl_[A-Za-z0-9_-]{22}$",
+      "type": "string"
+    },
+    "ClientKeyIssueAnswer": {
+      "description": "The one answer that shows a per-client key (FR-16, D8), to the operator in the UI, once. The key is stored only as its SHA-256 and is used as `Authorization: Bearer <key>` exactly like the legacy token.",
+      "properties": {
+        "client_id": {
+          "$ref": "#/$defs/ClientId"
+        },
+        "client_name": {
+          "type": "string"
+        },
+        "key": {
+          "pattern": "^(mwb|mdw|mfg)_ck_[A-Za-z0-9_-]{43}$",
+          "type": "string"
+        },
+        "kind": {
+          "const": "key"
+        },
+        "shown_once": {
+          "const": true
+        }
+      },
+      "required": [
+        "client_id",
+        "client_name",
+        "kind",
+        "key",
+        "shown_once"
+      ],
+      "type": "object"
+    },
+    "CodeChallenge": {
+      "description": "BASE64URL(SHA256(ASCII(code_verifier))) without padding: always 43 characters (RFC 7636 §4.2).",
+      "pattern": "^[A-Za-z0-9_-]{43}$",
+      "type": "string"
+    },
+    "CodeVerifier": {
+      "description": "RFC 7636 §4.1: 43 to 128 unreserved characters.",
+      "pattern": "^[A-Za-z0-9._~-]{43,128}$",
+      "type": "string"
+    },
+    "ConnectedClientRow": {
+      "allOf": [
+        {
+          "properties": {
+            "approved_at": {
+              "description": "ISO 8601 date-time with an offset (UTC).",
+              "type": "string"
+            },
+            "approved_by": {
+              "type": "string"
+            },
+            "client_id": {
+              "$ref": "#/$defs/ClientId"
+            },
+            "client_name": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "oauth",
+                "key"
+              ]
+            },
+            "last_source_address": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "last_used_at": {
+              "anyOf": [
+                {
+                  "description": "ISO 8601 date-time with an offset (UTC).",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "last_user_agent": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "redirect_uris": {
+              "description": "Empty for kind key.",
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "resource": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Resource"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The resource its tokens are bound to; null for kind key (accepted on every origin of the app)."
+            },
+            "revoked_at": {
+              "anyOf": [
+                {
+                  "description": "ISO 8601 date-time with an offset (UTC).",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "revoked_by": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "revoked_reason": {
+              "enum": [
+                null,
+                "operator",
+                "refresh_token_reuse",
+                "authorization_code_reuse"
+              ]
+            },
+            "status": {
+              "enum": [
+                "active",
+                "revoked"
+              ]
+            }
+          },
+          "required": [
+            "client_id",
+            "client_name",
+            "kind",
+            "redirect_uris",
+            "resource",
+            "approved_by",
+            "approved_at",
+            "last_used_at",
+            "last_source_address",
+            "last_user_agent",
+            "status",
+            "revoked_at",
+            "revoked_by",
+            "revoked_reason"
+          ],
+          "type": "object"
+        },
+        {
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "access_token"
+                ]
+              },
+              {
+                "required": [
+                  "refresh_token"
+                ]
+              },
+              {
+                "required": [
+                  "code"
+                ]
+              },
+              {
+                "required": [
+                  "code_verifier"
+                ]
+              },
+              {
+                "required": [
+                  "client_secret"
+                ]
+              },
+              {
+                "required": [
+                  "key"
+                ]
+              },
+              {
+                "required": [
+                  "token"
+                ]
+              },
+              {
+                "required": [
+                  "token_hash"
+                ]
+              },
+              {
+                "required": [
+                  "access_token_hash"
+                ]
+              },
+              {
+                "required": [
+                  "refresh_token_hash"
+                ]
+              },
+              {
+                "required": [
+                  "key_hash"
+                ]
+              },
+              {
+                "required": [
+                  "code_hash"
+                ]
+              },
+              {
+                "required": [
+                  "state"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "description": "One row of the Connected clients page (FR-14). UI only: no MCP tool reads it and its routes refuse the agent header (FR-17)."
+    },
+    "IntrospectionAnswer": {
+      "description": "App-internal (not client-facing): what the backend answers the MCP pod's token check, an RFC 7662 §2.2 subset. The MCP pod has no database by design (each app's manifest-isolation test), so it asks the backend on every request it cannot decide alone, over the cluster network, at a path no Ingress routes. No positive cache: a revoke is effective on the next call (FR-15).",
+      "properties": {
+        "active": {
+          "type": "boolean"
+        },
+        "client_id": {
+          "$ref": "#/$defs/ClientId"
+        },
+        "exp": {
+          "type": "integer"
+        },
+        "kind": {
+          "enum": [
+            "access_token",
+            "client_key"
+          ]
+        },
+        "resource": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Resource"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        }
+      },
+      "required": [
+        "active"
+      ],
+      "type": "object"
+    },
+    "LegacyMcpTokenHealth": {
+      "allOf": [
+        {
+          "properties": {
+            "accepted": {
+              "description": "Whether the static token is still accepted (false after P4).",
+              "type": "boolean"
+            },
+            "count": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "counting_since": {
+              "description": "ISO 8601 date-time with an offset (UTC).",
+              "type": "string"
+            },
+            "in_use": {
+              "description": "True when a use was recorded within lifetimes.legacy_in_use_horizon_seconds.",
+              "type": "boolean"
+            },
+            "last_used_at": {
+              "anyOf": [
+                {
+                  "description": "ISO 8601 date-time with an offset (UTC).",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "sources": {
+              "items": {
+                "additionalProperties": false,
+                "properties": {
+                  "count": {
+                    "minimum": 1,
+                    "type": "integer"
+                  },
+                  "first_used_at": {
+                    "description": "ISO 8601 date-time with an offset (UTC).",
+                    "type": "string"
+                  },
+                  "last_used_at": {
+                    "description": "ISO 8601 date-time with an offset (UTC).",
+                    "type": "string"
+                  },
+                  "source_address": {
+                    "type": "string"
+                  },
+                  "user_agent": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "source_address",
+                  "user_agent",
+                  "count",
+                  "first_used_at",
+                  "last_used_at"
+                ],
+                "type": "object"
+              },
+              "maxItems": 50,
+              "type": "array"
+            },
+            "window_ends_on": {
+              "anyOf": [
+                {
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "D5: 30 days after the last app ships; null until that date is set."
+            }
+          },
+          "required": [
+            "accepted",
+            "in_use",
+            "count",
+            "counting_since",
+            "last_used_at",
+            "window_ends_on",
+            "sources"
+          ],
+          "type": "object"
+        },
+        {
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "access_token"
+                ]
+              },
+              {
+                "required": [
+                  "refresh_token"
+                ]
+              },
+              {
+                "required": [
+                  "code"
+                ]
+              },
+              {
+                "required": [
+                  "code_verifier"
+                ]
+              },
+              {
+                "required": [
+                  "client_secret"
+                ]
+              },
+              {
+                "required": [
+                  "key"
+                ]
+              },
+              {
+                "required": [
+                  "token"
+                ]
+              },
+              {
+                "required": [
+                  "token_hash"
+                ]
+              },
+              {
+                "required": [
+                  "access_token_hash"
+                ]
+              },
+              {
+                "required": [
+                  "refresh_token_hash"
+                ]
+              },
+              {
+                "required": [
+                  "key_hash"
+                ]
+              },
+              {
+                "required": [
+                  "code_hash"
+                ]
+              },
+              {
+                "required": [
+                  "state"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "description": "The `legacy_mcp_token` block of the MCP pod's /health (FR-18, D5, BR-11). Counts are persisted by the backend (the MCP pod forwards each use), so a pod restart loses none. Never carries the token or any part of it."
+    },
+    "OAuthErrorAnswer": {
+      "allOf": [
+        {
+          "properties": {
+            "error": {
+              "enum": [
+                "invalid_request",
+                "invalid_client",
+                "invalid_grant",
+                "unauthorized_client",
+                "unsupported_grant_type",
+                "unsupported_response_type",
+                "invalid_scope",
+                "invalid_target",
+                "access_denied",
+                "temporarily_unavailable",
+                "server_error",
+                "invalid_redirect_uri",
+                "invalid_client_metadata"
+              ]
+            },
+            "error_description": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "error"
+          ],
+          "type": "object"
+        },
+        {
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "access_token"
+                ]
+              },
+              {
+                "required": [
+                  "refresh_token"
+                ]
+              },
+              {
+                "required": [
+                  "code"
+                ]
+              },
+              {
+                "required": [
+                  "code_verifier"
+                ]
+              },
+              {
+                "required": [
+                  "client_secret"
+                ]
+              },
+              {
+                "required": [
+                  "key"
+                ]
+              },
+              {
+                "required": [
+                  "token"
+                ]
+              },
+              {
+                "required": [
+                  "token_hash"
+                ]
+              },
+              {
+                "required": [
+                  "access_token_hash"
+                ]
+              },
+              {
+                "required": [
+                  "refresh_token_hash"
+                ]
+              },
+              {
+                "required": [
+                  "key_hash"
+                ]
+              },
+              {
+                "required": [
+                  "code_hash"
+                ]
+              },
+              {
+                "required": [
+                  "state"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "description": "The JSON error body of /token, /register, /revoke and of an /authorize refusal that cannot be redirected (RFC 6749 §5.2, RFC 7591 §3.2.2, RFC 8707 §2). `error_description` is plain words and never carries a token, code, verifier or key."
+    },
+    "OpaqueToken": {
+      "description": "<app prefix>_<kind>_ then 43 base64url characters (32 bytes from secrets.token_bytes); kind at = access token, rt = refresh token, ck = per-client key. Stored only as the lower-case hex SHA-256 of the whole string (FR-10, D8).",
+      "pattern": "^(mwb|mdw|mfg)_(at|rt|ck)_[A-Za-z0-9_-]{43}$",
+      "type": "string"
+    },
+    "Origin": {
+      "description": "An OAuth origin: scheme and host (and port when not the default), no path and no trailing slash. https, or http on a loopback host for tests only (MCP 2026-07-28 Security Considerations: every authorization server endpoint MUST be served over HTTPS).",
+      "pattern": "^(https://[a-z0-9.-]+(:[0-9]{1,5})?|http://(127\\.0\\.0\\.1|localhost|\\[::1\\])(:[0-9]{1,5})?)$",
+      "type": "string"
+    },
+    "ProtectedResourceMetadata": {
+      "description": "RFC 9728 §2, served by the MCP pod at {origin}/.well-known/oauth-protected-resource/mcp (the path-inserted form, RFC 9728 §3.1) and, as an alias for older clients, at {origin}/.well-known/oauth-protected-resource.",
+      "properties": {
+        "authorization_servers": {
+          "description": "Exactly the issuer of the same origin (claude.ai uses only the first entry).",
+          "items": {
+            "$ref": "#/$defs/Origin"
+          },
+          "maxItems": 1,
+          "minItems": 1,
+          "type": "array"
+        },
+        "bearer_methods_supported": {
+          "const": [
+            "header"
+          ],
+          "type": "array"
+        },
+        "resource": {
+          "$ref": "#/$defs/Resource"
+        },
+        "resource_name": {
+          "type": "string"
+        },
+        "scopes_supported": {
+          "const": [
+            "full"
+          ],
+          "type": "array"
+        }
+      },
+      "required": [
+        "resource",
+        "authorization_servers",
+        "scopes_supported",
+        "bearer_methods_supported"
+      ],
+      "type": "object"
+    },
+    "RegistrationAnswer": {
+      "allOf": [
+        {
+          "properties": {
+            "client_id": {
+              "$ref": "#/$defs/ClientId"
+            },
+            "client_id_issued_at": {
+              "type": "integer"
+            },
+            "client_name": {
+              "type": "string"
+            },
+            "grant_types": {
+              "const": [
+                "authorization_code",
+                "refresh_token"
+              ],
+              "type": "array"
+            },
+            "redirect_uris": {
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            "response_types": {
+              "const": [
+                "code"
+              ],
+              "type": "array"
+            },
+            "scope": {
+              "$ref": "#/$defs/Scope"
+            },
+            "token_endpoint_auth_method": {
+              "const": "none"
+            }
+          },
+          "required": [
+            "client_id",
+            "client_id_issued_at",
+            "client_name",
+            "redirect_uris",
+            "grant_types",
+            "response_types",
+            "token_endpoint_auth_method",
+            "scope"
+          ],
+          "type": "object"
+        },
+        {
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "client_secret"
+                ]
+              },
+              {
+                "required": [
+                  "client_secret_expires_at"
+                ]
+              },
+              {
+                "required": [
+                  "registration_access_token"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "description": "RFC 7591 §3.2.1, status 201. A public client: no client_secret is ever issued (BR-3)."
+    },
+    "RegistrationRequest": {
+      "description": "RFC 7591 §2 client metadata, POSTed as application/json to {origin}/register with no credential. Fields not listed are ignored and not echoed.",
+      "properties": {
+        "application_type": {
+          "enum": [
+            "native",
+            "web"
+          ]
+        },
+        "client_name": {
+          "maxLength": 200,
+          "type": "string"
+        },
+        "client_uri": {
+          "type": "string"
+        },
+        "grant_types": {
+          "items": {
+            "enum": [
+              "authorization_code",
+              "refresh_token"
+            ]
+          },
+          "type": "array"
+        },
+        "redirect_uris": {
+          "items": {
+            "maxLength": 2000,
+            "type": "string"
+          },
+          "maxItems": 10,
+          "minItems": 1,
+          "type": "array"
+        },
+        "response_types": {
+          "items": {
+            "const": "code"
+          },
+          "type": "array"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "software_id": {
+          "type": "string"
+        },
+        "software_version": {
+          "type": "string"
+        },
+        "token_endpoint_auth_method": {
+          "description": "Any value is accepted and registered as `none` (RFC 7591 §3.2.1 lets the server replace it).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "redirect_uris"
+      ],
+      "type": "object"
+    },
+    "Resource": {
+      "description": "The canonical MCP server URI (RFC 8707 resource): the origin followed by /mcp.",
+      "pattern": "^(https://[a-z0-9.-]+(:[0-9]{1,5})?|http://(127\\.0\\.0\\.1|localhost|\\[::1\\])(:[0-9]{1,5})?)/mcp$",
+      "type": "string"
+    },
+    "RevocationRequest": {
+      "description": "POST {origin}/revoke, application/x-www-form-urlencoded (RFC 7009 §2.1). Answers 200 with an empty body for a revoked token, an unknown token and another client's token alike (RFC 7009 §2.2), so it reveals nothing. Revoking either token of a grant ends the whole grant: its access and refresh tokens.",
+      "properties": {
+        "client_id": {
+          "type": "string"
+        },
+        "token": {
+          "type": "string"
+        },
+        "token_type_hint": {
+          "description": "Accepted and ignored (RFC 7009 §2.1 allows it).",
+          "type": "string"
+        }
+      },
+      "required": [
+        "token",
+        "client_id"
+      ],
+      "type": "object"
+    },
+    "Scope": {
+      "const": "full",
+      "description": "The one scope (D9)."
+    },
+    "TokenAnswer": {
+      "additionalProperties": false,
+      "description": "RFC 6749 §5.1, status 200, with Cache-Control: no-store. Both tokens are opaque (no JWT, no signing key). Every successful exchange or refresh issues a NEW refresh token (rotation, FR-11).",
+      "properties": {
+        "access_token": {
+          "pattern": "^(mwb|mdw|mfg)_at_[A-Za-z0-9_-]{43}$",
+          "type": "string"
+        },
+        "expires_in": {
+          "const": 3600
+        },
+        "refresh_token": {
+          "pattern": "^(mwb|mdw|mfg)_rt_[A-Za-z0-9_-]{43}$",
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        },
+        "token_type": {
+          "const": "Bearer"
+        }
+      },
+      "required": [
+        "access_token",
+        "refresh_token",
+        "token_type",
+        "expires_in",
+        "scope"
+      ],
+      "type": "object"
+    },
+    "TokenRequestAuthorizationCode": {
+      "description": "POST {origin}/token, application/x-www-form-urlencoded (RFC 6749 §4.1.3, RFC 7636 §4.5).",
+      "properties": {
+        "client_id": {
+          "type": "string"
+        },
+        "code": {
+          "type": "string"
+        },
+        "code_verifier": {
+          "type": "string"
+        },
+        "grant_type": {
+          "const": "authorization_code"
+        },
+        "redirect_uri": {
+          "type": "string"
+        },
+        "resource": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "grant_type",
+        "code",
+        "redirect_uri",
+        "client_id",
+        "code_verifier"
+      ],
+      "type": "object"
+    },
+    "TokenRequestRefresh": {
+      "description": "POST {origin}/token, application/x-www-form-urlencoded (RFC 6749 §6).",
+      "properties": {
+        "client_id": {
+          "type": "string"
+        },
+        "grant_type": {
+          "const": "refresh_token"
+        },
+        "refresh_token": {
+          "type": "string"
+        },
+        "resource": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "grant_type",
+        "refresh_token",
+        "client_id"
+      ],
+      "type": "object"
+    }
+  },
+  "$id": "https://hitsai.net/schemas/mistudio-mcp-client-approval-v1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "apps": {
+    "midataworks": {
+      "agent_header": "X-Dataworks-Agent",
+      "display_name": "miDataworks",
+      "token_prefix": "mdw"
+    },
+    "miforge": {
+      "agent_header": "X-Miforge-Agent",
+      "display_name": "miForge",
+      "token_prefix": "mfg"
+    },
+    "miworkbench": {
+      "agent_header": "X-MiStudio-Agent",
+      "agent_header_note": "frozen name (ENH-009 deferred renames)",
+      "display_name": "miWorkbench",
+      "token_prefix": "mwb"
+    }
+  },
+  "constants": {
+    "lifetimes": {
+      "_sources": {
+        "access_token_seconds": "D4 (1 hour)",
+        "approval_pending_seconds": "D10, FR-9 (10 minutes unanswered)",
+        "authorization_code_seconds": "FR-9",
+        "deny_cooldown_seconds": "D10, FR-9 (a client denied in the last 10 minutes)",
+        "last_used_write_interval_seconds": "FPRD §8 (at most once a minute per client)",
+        "legacy_in_use_horizon_seconds": "D5 (the 30-day window)",
+        "refresh_token_idle_seconds": "D4 (90 days unused; rotates on every use)",
+        "unused_registration_prune_seconds": "FR-5 (24 hours)"
+      },
+      "access_token_seconds": 3600,
+      "approval_pending_seconds": 600,
+      "authorization_code_seconds": 60,
+      "deny_cooldown_seconds": 600,
+      "last_used_write_interval_seconds": 60,
+      "legacy_in_use_horizon_seconds": 2592000,
+      "refresh_token_idle_seconds": 7776000,
+      "unused_registration_prune_seconds": 86400
+    },
+    "paths": {
+      "authorization_server_metadata": "/.well-known/oauth-authorization-server",
+      "authorize": "/authorize",
+      "authorize_continue": "/authorize/continue",
+      "authorize_status": "/authorize/status",
+      "health": "/health",
+      "mcp": "/mcp",
+      "protected_resource_metadata": "/.well-known/oauth-protected-resource/mcp",
+      "protected_resource_metadata_alias": "/.well-known/oauth-protected-resource",
+      "register": "/register",
+      "revoke": "/revoke",
+      "token": "/token"
+    },
+    "pkce": {
+      "challenge_length": 43,
+      "methods": [
+        "S256"
+      ],
+      "rfc7636_appendix_b": {
+        "code_challenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+        "code_verifier": "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk"
+      },
+      "verifier_charset": "A-Z a-z 0-9 - . _ ~",
+      "verifier_max_length": 128,
+      "verifier_min_length": 43
+    },
+    "rate_limits": {
+      "_note": "FR-5 and BRD §10 require limits; the figures are P0 defaults an app may expose as settings. Exceeding either answers 429 with error temporarily_unavailable and a Retry-After header.",
+      "pending_approvals_per_source": 5,
+      "registrations_per_source_per_hour": 20
+    },
+    "scope": "full",
+    "served_by": {
+      "authorization_server_metadata": "backend",
+      "authorize": "backend",
+      "authorize_continue": "backend",
+      "authorize_status": "backend",
+      "health": "mcp pod",
+      "mcp": "mcp pod",
+      "protected_resource_metadata": "mcp pod",
+      "protected_resource_metadata_alias": "mcp pod",
+      "register": "backend",
+      "revoke": "backend",
+      "token": "backend"
+    },
+    "token_format": {
+      "compare": "constant time (hmac.compare_digest) on the hex digests",
+      "encoding": "base64url without padding (secrets.token_urlsafe(32) gives 43 characters)",
+      "kinds": {
+        "ac": "authorization code",
+        "at": "access token",
+        "ck": "per-client key",
+        "cl": "client id (16 random bytes, 22 characters; public, not a secret)",
+        "rt": "refresh token"
+      },
+      "random_bytes": 32,
+      "stored_as": "sha256 lower-case hex of the whole token string (hashlib.sha256)"
+    }
+  },
+  "content_sha256": "a0c044f99f36bb035d1dd977e63eb2a4802fb071f04d7e1ff5e3a2fe2339b97f",
+  "description": "The suite contract for ENH-015 (BRD-SUITE-MCPAUTH-001 D1-D10, FPRD FR-1-FR-19): how a client connects to an app's MCP server with one Approve click in that app. Each app is its own authorization server inside its backend (D3); no accounts, no passwords, no signing keys, no JSON Web Tokens: opaque random tokens stored as SHA-256 (G3, standard-library secrets and hashlib only). `$defs` holds the JSON shapes; `constants`, `origins`, `redirect_uri_rules`, `www_authenticate`, `errors` and `apps` hold the rules. Its conformance cases are mistudio-mcp-client-approval-cases-v1.json. Each app vendors both files byte-identical and pins the suite commit. Committed form: sorted keys, two-space indent, ensure_ascii=False, trailing newline; content_sha256 is the sha256 of that rendering without `revision` and `content_sha256`.",
+  "errors": {
+    "authorize_not_redirected": {
+      "codes": {
+        "invalid_request": "client_id missing or unknown; redirect_uri missing, malformed or not registered; handle unknown at /authorize/status or /authorize/continue; /authorize/continue after the code was issued"
+      },
+      "status": 400
+    },
+    "authorize_redirected": {
+      "codes": {
+        "access_denied": "the operator denied; the request expired unanswered; the client is in its deny cooldown; the client is revoked (ENH015-REVOKED-REFUSE: revocation is final for that client_id); /authorize/continue after approval_pending_seconds from the request even if approved (ENH015-LATE-FINISH)",
+        "invalid_request": "code_challenge missing or not 43 base64url characters; code_challenge_method missing or not S256; state missing; a parameter repeated",
+        "invalid_scope": "a scope other than full (offline_access is accepted and ignored)",
+        "invalid_target": "resource not this origin's (origins.resource_parameter)",
+        "temporarily_unavailable": "pending_approvals_per_source reached",
+        "unsupported_response_type": "response_type other than code"
+      },
+      "status": 302
+    },
+    "description": "Every error code this contract uses, where, and with which HTTP status.",
+    "mcp": {
+      "codes": {
+        "invalid_token": {
+          "status": 401,
+          "when": "see www_authenticate.rules.invalid_token (RFC 6750 §3.1)"
+        }
+      }
+    },
+    "register": {
+      "codes": {
+        "invalid_client_metadata": {
+          "status": 400,
+          "when": "body not a JSON object; grant_types without authorization_code or with another grant; response_types other than code; scope other than full"
+        },
+        "invalid_redirect_uri": {
+          "status": 400,
+          "when": "a redirect URI refused by redirect_uri_rules"
+        },
+        "temporarily_unavailable": {
+          "status": 429,
+          "when": "registrations_per_source_per_hour reached (with Retry-After)"
+        }
+      }
+    },
+    "revoke": {
+      "codes": {
+        "invalid_client": {
+          "status": 401,
+          "when": "client_id unknown"
+        },
+        "invalid_request": {
+          "status": 400,
+          "when": "token or client_id missing"
+        }
+      }
+    },
+    "token": {
+      "codes": {
+        "invalid_client": {
+          "status": 401,
+          "when": "client_id missing or unknown"
+        },
+        "invalid_grant": {
+          "status": 400,
+          "when": "code unknown, used, expired, issued to another client, for another redirect_uri or another origin; PKCE verifier does not match; refresh token unknown, rotated away, expired by idleness, revoked or another client's; the client revoked (ENH015-INVALID-GRANT, RFC 6749 §5.2)"
+        },
+        "invalid_request": {
+          "status": 400,
+          "when": "a required parameter missing or repeated; code_verifier of the wrong length or outside the unreserved charset; a body that is not form-urlencoded"
+        },
+        "invalid_scope": {
+          "status": 400,
+          "when": "refresh scope other than full"
+        },
+        "invalid_target": {
+          "status": 400,
+          "when": "resource not this origin's, or not the code's"
+        },
+        "unsupported_grant_type": {
+          "status": 400,
+          "when": "grant_type other than authorization_code or refresh_token"
+        }
+      }
+    }
+  },
+  "kind": "mistudio.mcp-client-approval/v1",
+  "origins": {
+    "description": "How an app knows which OAuth origin a request belongs to. Each app is configured with an origin table: external https origins (no path), each with the Host header values that map to it as the request reaches the pod. Issuer, resource, PRM URL and every endpoint URL are derived from the selected origin; nothing is derived from X-Forwarded-* headers. Tokens, codes and approvals are bound to the origin's resource and are refused on any other origin, including another origin of the same app. A Host not in the table is not an OAuth origin. Origins must be https except loopback test origins; an app refuses to start with an http non-loopback OAuth origin.",
+    "issuer": "{origin}",
+    "resource": "{origin}/mcp",
+    "resource_parameter": "Optional at /authorize and /token. When present it must equal {origin}/mcp, compared with scheme and host lower-cased and one trailing slash ignored; {origin} alone (without /mcp) is also accepted. Any other value is refused with invalid_target (RFC 8707 §2). When absent the code and tokens are bound to {origin}/mcp."
+  },
+  "redirect_uri_rules": {
+    "accepted": [
+      "http://127.0.0.1[:port]/path, http://localhost[:port]/path and http://[::1][:port]/path (loopback)",
+      "https://host[:port]/path (any https address; shown with the non_loopback_redirect warning)"
+    ],
+    "description": "Applied at /register (refusal: 400 invalid_redirect_uri) and at /authorize (FR-4, FR-6; MCP 2026-07-28 Communication Security: every redirect URI MUST be localhost or HTTPS; RFC 8252 §7.3; Codex and Claude Code docs).",
+    "loopback_hosts": [
+      "127.0.0.1",
+      "localhost",
+      "[::1]"
+    ],
+    "matching": "At /authorize the redirect_uri must equal one registered URI exactly (scheme, host, path and query compared as strings), except that for a loopback host the port is ignored: 127.0.0.1, localhost and [::1] are three distinct hosts, each matched on any port (RFC 8252 §7.3; Codex picks the port at login and keeps host and path, including its /callback/<callback_id> path; Claude Code uses an ephemeral port per session). The code is bound to the exact redirect_uri presented, and /token must present that same string.",
+    "refused": [
+      "http:// on any non-loopback host",
+      "any other scheme (custom schemes included)",
+      "a fragment (#…)",
+      "user information (user@host)",
+      "a wildcard",
+      "more than 10 redirect URIs, or one longer than 2000 characters"
+    ]
+  },
+  "revision": 2,
+  "spec_basis": {
+    "client_registration": "Dynamic Client Registration (RFC 7591), as D1 decided. The 2026-07-28 revision prefers Client ID Metadata Documents (SHOULD) and marks DCR deprecated but retained for at least twelve months; Claude Code, Codex and claude.ai all fall back to DCR when client_id_metadata_document_supported is not true. CIMD is a candidate for v2.",
+    "mcp_specification_revision": "2026-07-28",
+    "read_on": "2026-12-01",
+    "sources": [
+      "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization",
+      "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/authorization-server-discovery",
+      "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/client-registration",
+      "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/security-considerations",
+      "RFC 9728",
+      "RFC 8414",
+      "RFC 7591",
+      "RFC 7636",
+      "RFC 7009",
+      "RFC 8707",
+      "RFC 9207",
+      "RFC 6750",
+      "RFC 8252"
+    ]
+  },
+  "title": "miStudio MCP client approval",
+  "www_authenticate": {
+    "description": "The WWW-Authenticate value on a 401 from the MCP pod (FR-1, RFC 6750 §3, RFC 9728 §5.1). Exact strings, parameters in this order. {prm_url} = {origin} + paths.protected_resource_metadata, where {origin} is the OAuth origin the request arrived on. /health never answers 401.",
+    "invalid_token": "Bearer error=\"invalid_token\", resource_metadata=\"{prm_url}\", scope=\"full\"",
+    "no_credential": "Bearer resource_metadata=\"{prm_url}\", scope=\"full\"",
+    "not_an_oauth_origin": "Bearer realm=\"{app_id}\"",
+    "rules": {
+      "invalid_token": "A Bearer value that is not a live credential of this app for this origin: unknown, expired, revoked, another app's (its prefix), bound to another resource, a refresh token, an authorization code, or the legacy token after P4.",
+      "no_credential": "No Authorization header, or a scheme other than Bearer.",
+      "not_an_oauth_origin": "A Host the app's origin table does not map to an OAuth origin (for example the shared UI host's /mcp path). The legacy token and per-client keys still work there; OAuth discovery does not."
+    }
+  }
+}
