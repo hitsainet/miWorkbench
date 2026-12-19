@@ -1,0 +1,3713 @@
+{
+  "$id": "https://hitsai.net/schemas/mistudio-mcp-client-approval-cases-v1.json",
+  "cases": [
+    {
+      "id": "pkce-s256-rfc7636-appendix-b",
+      "requirements": [
+        "FR-10",
+        "RFC 7636 App. B"
+      ],
+      "steps": [
+        {
+          "do": "compute_s256",
+          "expect": {
+            "equals": "$const:pkce.rfc7636_appendix_b.code_challenge"
+          },
+          "verifier": "$const:pkce.rfc7636_appendix_b.code_verifier"
+        }
+      ],
+      "title": "The S256 transform reproduces RFC 7636 Appendix B"
+    },
+    {
+      "id": "discovery-401-no-credential",
+      "requirements": [
+        "FR-1",
+        "BR-1"
+      ],
+      "steps": [
+        {
+          "authorization": null,
+          "do": "mcp_call",
+          "expect": {
+            "status": 401,
+            "www_authenticate": "no_credential"
+          }
+        },
+        {
+          "authorization": "Basic dXNlcjpwYXNz",
+          "do": "mcp_call",
+          "expect": {
+            "status": 401,
+            "www_authenticate": "no_credential"
+          },
+          "note": "a scheme other than Bearer counts as no credential"
+        }
+      ],
+      "title": "An MCP request with no credential answers 401 naming the PRM"
+    },
+    {
+      "id": "discovery-401-wrong-token",
+      "requirements": [
+        "FR-1",
+        "BR-1"
+      ],
+      "steps": [
+        {
+          "authorization": "Bearer {prefix}_at_{random43}",
+          "do": "mcp_call",
+          "expect": {
+            "status": 401,
+            "www_authenticate": "invalid_token"
+          }
+        },
+        {
+          "authorization": "Bearer not-a-token",
+          "do": "mcp_call",
+          "expect": {
+            "status": 401,
+            "www_authenticate": "invalid_token"
+          }
+        }
+      ],
+      "title": "A wrong bearer value answers 401 invalid_token naming the PRM"
+    },
+    {
+      "id": "health-open",
+      "requirements": [
+        "FR-1",
+        "FR-18"
+      ],
+      "steps": [
+        {
+          "do": "http",
+          "expect": {
+            "json_path_schema": {
+              "legacy_mcp_token": "LegacyMcpTokenHealth"
+            },
+            "status": 200
+          },
+          "method": "GET",
+          "path_key": "health"
+        }
+      ],
+      "title": "/health answers without a credential and carries the legacy block"
+    },
+    {
+      "id": "prm-document",
+      "requirements": [
+        "FR-2",
+        "BR-2"
+      ],
+      "steps": [
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "authorization_servers": [
+                "{issuer}"
+              ],
+              "resource": "{resource}",
+              "scopes_supported": [
+                "full"
+              ]
+            },
+            "schema": "ProtectedResourceMetadata",
+            "status": 200
+          },
+          "method": "GET",
+          "path_key": "protected_resource_metadata"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "authorization_servers": [
+                "{issuer}"
+              ],
+              "resource": "{resource}"
+            },
+            "schema": "ProtectedResourceMetadata",
+            "status": 200
+          },
+          "method": "GET",
+          "path_key": "protected_resource_metadata_alias"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "authorization_servers": [
+                "{other_origin}"
+              ],
+              "resource": "{other_resource}"
+            },
+            "schema": "ProtectedResourceMetadata",
+            "status": 200
+          },
+          "method": "GET",
+          "note": "each origin names itself: never a fixed host, never the pod's own Host when the table maps it",
+          "origin": "{other_origin}",
+          "path_key": "protected_resource_metadata"
+        }
+      ],
+      "title": "PRM at the path-inserted URL and its alias"
+    },
+    {
+      "id": "as-metadata",
+      "requirements": [
+        "FR-3",
+        "BR-2"
+      ],
+      "steps": [
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "authorization_endpoint": "{issuer}/authorize",
+              "authorization_response_iss_parameter_supported": true,
+              "code_challenge_methods_supported": [
+                "S256"
+              ],
+              "issuer": "{issuer}",
+              "registration_endpoint": "{issuer}/register",
+              "revocation_endpoint": "{issuer}/revoke",
+              "token_endpoint": "{issuer}/token",
+              "token_endpoint_auth_methods_supported": [
+                "none"
+              ]
+            },
+            "schema": "AuthorizationServerMetadata",
+            "status": 200
+          },
+          "method": "GET",
+          "path_key": "authorization_server_metadata"
+        }
+      ],
+      "title": "Authorization server metadata"
+    },
+    {
+      "id": "register-public-client",
+      "requirements": [
+        "FR-4",
+        "BR-3"
+      ],
+      "steps": [
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "redirect_uris": [
+                "http://127.0.0.1:53682/callback"
+              ],
+              "scope": "full",
+              "token_endpoint_auth_method": "none"
+            },
+            "schema": "RegistrationAnswer",
+            "status": 201
+          },
+          "json": {
+            "client_name": "Asks for a secret",
+            "redirect_uris": [
+              "http://127.0.0.1:53682/callback"
+            ],
+            "token_endpoint_auth_method": "client_secret_basic"
+          },
+          "method": "POST",
+          "path_key": "register",
+          "request_schema": "RegistrationRequest"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "schema": "RegistrationAnswer",
+            "status": 201
+          },
+          "json": {
+            "redirect_uris": [
+              "http://127.0.0.1:53682/callback"
+            ]
+          },
+          "method": "POST",
+          "note": "client_name is optional; the app shows a fallback name in the approval",
+          "path_key": "register",
+          "request_schema": "RegistrationRequest"
+        }
+      ],
+      "title": "Registration answers a public client with no secret, whatever it asked for"
+    },
+    {
+      "id": "register-redirect-accepted",
+      "requirements": [
+        "FR-4"
+      ],
+      "steps": [
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "redirect_uris": [
+                "http://127.0.0.1:53682/callback"
+              ]
+            },
+            "schema": "RegistrationAnswer",
+            "status": 201
+          },
+          "json": {
+            "redirect_uris": [
+              "http://127.0.0.1:53682/callback"
+            ]
+          },
+          "method": "POST",
+          "path_key": "register",
+          "request_schema": "RegistrationRequest"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "redirect_uris": [
+                "http://localhost/callback"
+              ]
+            },
+            "schema": "RegistrationAnswer",
+            "status": 201
+          },
+          "json": {
+            "redirect_uris": [
+              "http://localhost/callback"
+            ]
+          },
+          "method": "POST",
+          "path_key": "register",
+          "request_schema": "RegistrationRequest"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "redirect_uris": [
+                "http://localhost:3118/callback"
+              ]
+            },
+            "schema": "RegistrationAnswer",
+            "status": 201
+          },
+          "json": {
+            "redirect_uris": [
+              "http://localhost:3118/callback"
+            ]
+          },
+          "method": "POST",
+          "path_key": "register",
+          "request_schema": "RegistrationRequest"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "redirect_uris": [
+                "http://[::1]:4000/cb"
+              ]
+            },
+            "schema": "RegistrationAnswer",
+            "status": 201
+          },
+          "json": {
+            "redirect_uris": [
+              "http://[::1]:4000/cb"
+            ]
+          },
+          "method": "POST",
+          "path_key": "register",
+          "request_schema": "RegistrationRequest"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "redirect_uris": [
+                "http://127.0.0.1:1455/callback/cf3a9b20"
+              ]
+            },
+            "schema": "RegistrationAnswer",
+            "status": 201
+          },
+          "json": {
+            "redirect_uris": [
+              "http://127.0.0.1:1455/callback/cf3a9b20"
+            ]
+          },
+          "method": "POST",
+          "path_key": "register",
+          "request_schema": "RegistrationRequest"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "redirect_uris": [
+                "https://claude.ai/api/mcp/auth_callback"
+              ]
+            },
+            "schema": "RegistrationAnswer",
+            "status": 201
+          },
+          "json": {
+            "redirect_uris": [
+              "https://claude.ai/api/mcp/auth_callback"
+            ]
+          },
+          "method": "POST",
+          "path_key": "register",
+          "request_schema": "RegistrationRequest"
+        }
+      ],
+      "title": "Loopback on any port, https, Codex's callback path"
+    },
+    {
+      "id": "register-redirect-refused",
+      "requirements": [
+        "FR-4"
+      ],
+      "steps": [
+        {
+          "do": "http",
+          "expect": {
+            "clients_registered": 0,
+            "fields": {
+              "error": "invalid_redirect_uri"
+            },
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "json": {
+            "redirect_uris": [
+              "http://evil.example/callback"
+            ]
+          },
+          "method": "POST",
+          "path_key": "register",
+          "request_schema": "RegistrationRequest"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "clients_registered": 0,
+            "fields": {
+              "error": "invalid_redirect_uri"
+            },
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "json": {
+            "redirect_uris": [
+              "http://192.168.244.10:8080/callback"
+            ]
+          },
+          "method": "POST",
+          "path_key": "register",
+          "request_schema": "RegistrationRequest"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "clients_registered": 0,
+            "fields": {
+              "error": "invalid_redirect_uri"
+            },
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "json": {
+            "redirect_uris": [
+              "com.example.app:/callback"
+            ]
+          },
+          "method": "POST",
+          "path_key": "register",
+          "request_schema": "RegistrationRequest"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "clients_registered": 0,
+            "fields": {
+              "error": "invalid_redirect_uri"
+            },
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "json": {
+            "redirect_uris": [
+              "https://claude.ai/api/mcp/auth_callback#frag"
+            ]
+          },
+          "method": "POST",
+          "path_key": "register",
+          "request_schema": "RegistrationRequest"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "clients_registered": 0,
+            "fields": {
+              "error": "invalid_redirect_uri"
+            },
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "json": {
+            "redirect_uris": [
+              "https://user@claude.ai/api/mcp/auth_callback"
+            ]
+          },
+          "method": "POST",
+          "path_key": "register",
+          "request_schema": "RegistrationRequest"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "clients_registered": 0,
+            "fields": {
+              "error": "invalid_redirect_uri"
+            },
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "json": {
+            "redirect_uris": [
+              "https://*.example.com/callback"
+            ]
+          },
+          "method": "POST",
+          "path_key": "register",
+          "request_schema": "RegistrationRequest"
+        }
+      ],
+      "title": "A redirect address neither loopback nor https is refused"
+    },
+    {
+      "id": "register-metadata-refused",
+      "requirements": [
+        "FR-4",
+        "BR-3"
+      ],
+      "steps": [
+        {
+          "do": "http",
+          "expect": {
+            "clients_registered": 0,
+            "fields": {
+              "error": "invalid_client_metadata"
+            },
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "json": {
+            "grant_types": [
+              "client_credentials"
+            ],
+            "redirect_uris": [
+              "http://127.0.0.1:53682/callback"
+            ]
+          },
+          "method": "POST",
+          "path_key": "register",
+          "request_schema": "RegistrationRequest"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "clients_registered": 0,
+            "fields": {
+              "error": "invalid_client_metadata"
+            },
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "json": {
+            "grant_types": [
+              "refresh_token"
+            ],
+            "redirect_uris": [
+              "http://127.0.0.1:53682/callback"
+            ]
+          },
+          "method": "POST",
+          "path_key": "register",
+          "request_schema": "RegistrationRequest"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "clients_registered": 0,
+            "fields": {
+              "error": "invalid_client_metadata"
+            },
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "json": {
+            "redirect_uris": [
+              "http://127.0.0.1:53682/callback"
+            ],
+            "response_types": [
+              "token"
+            ]
+          },
+          "method": "POST",
+          "path_key": "register",
+          "request_schema": "RegistrationRequest"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "clients_registered": 0,
+            "fields": {
+              "error": "invalid_client_metadata"
+            },
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "json": {
+            "redirect_uris": [
+              "http://127.0.0.1:53682/callback"
+            ],
+            "scope": "admin"
+          },
+          "method": "POST",
+          "path_key": "register",
+          "request_schema": "RegistrationRequest"
+        }
+      ],
+      "title": "Grants, response types and scopes outside the contract are refused"
+    },
+    {
+      "id": "registration-grants-nothing",
+      "requirements": [
+        "FR-4",
+        "BR-3"
+      ],
+      "steps": [
+        {
+          "do": "use",
+          "macro": "register_client"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "error": "invalid_grant"
+            },
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "form": {
+            "client_id": "{client_id}",
+            "code": "{prefix}_ac_{random43}",
+            "code_verifier": "{verifier}",
+            "grant_type": "authorization_code",
+            "redirect_uri": "{redirect_uri}"
+          },
+          "method": "POST",
+          "path_key": "token",
+          "request_schema": "TokenRequestAuthorizationCode"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "error": "unsupported_grant_type"
+            },
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "form": {
+            "client_id": "{client_id}",
+            "grant_type": "client_credentials"
+          },
+          "method": "POST",
+          "note": "request_schema names the closest shape; grant_type is the value under test",
+          "path_key": "token",
+          "request_schema": "TokenRequestRefresh"
+        },
+        {
+          "authorization": "Bearer {client_id}",
+          "do": "mcp_call",
+          "expect": {
+            "status": 401,
+            "www_authenticate": "invalid_token"
+          }
+        }
+      ],
+      "title": "A registered client that was never approved can do nothing"
+    },
+    {
+      "id": "authorize-files-one-approval",
+      "requirements": [
+        "FR-6",
+        "FR-7",
+        "D10"
+      ],
+      "steps": [
+        {
+          "do": "use",
+          "macro": "register_client"
+        },
+        {
+          "do": "use",
+          "macro": "file_request"
+        },
+        {
+          "approval": "{approval_id}",
+          "do": "approval_read",
+          "expect": {
+            "fields": {
+              "action": "mcp_client_connect",
+              "client_id": "{client_id}",
+              "client_name": "Conformance client",
+              "decided_at": null,
+              "decided_by": null,
+              "issuer": "{issuer}",
+              "redirect_is_loopback": true,
+              "redirect_uri": "http://127.0.0.1:53682/callback",
+              "resource": "{resource}",
+              "scope": "full",
+              "status": "pending",
+              "user_agent": "{user_agent}",
+              "warnings": []
+            },
+            "schema": "ClientConnectionApproval",
+            "seconds_between": {
+              "equals": "$const:lifetimes.approval_pending_seconds",
+              "from": "requested_at",
+              "to": "expires_at"
+            }
+          }
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "status": "pending"
+            },
+            "schema": "AuthorizeStatusAnswer",
+            "status": 200
+          },
+          "method": "GET",
+          "path_key": "authorize_status",
+          "query": {
+            "handle": "{handle}"
+          },
+          "request_schema": "AuthorizeHandleQuery"
+        }
+      ],
+      "title": "A good request files exactly one approval with D10's fields"
+    },
+    {
+      "id": "authorize-non-loopback-warning",
+      "requirements": [
+        "FR-7",
+        "D10"
+      ],
+      "steps": [
+        {
+          "do": "use",
+          "macro": "register_client",
+          "with": {
+            "client_name": "claude.ai",
+            "redirect_uri": "https://claude.ai/api/mcp/auth_callback"
+          }
+        },
+        {
+          "do": "use",
+          "macro": "file_request"
+        },
+        {
+          "approval": "{approval_id}",
+          "do": "approval_read",
+          "expect": {
+            "fields": {
+              "redirect_is_loopback": false,
+              "redirect_uri": "https://claude.ai/api/mcp/auth_callback",
+              "warnings": [
+                "non_loopback_redirect"
+              ]
+            },
+            "schema": "ClientConnectionApproval"
+          }
+        }
+      ],
+      "title": "An https redirect is filed with the non-loopback warning"
+    },
+    {
+      "id": "authorize-loopback-any-port",
+      "requirements": [
+        "FR-6",
+        "RFC 8252 §7.3"
+      ],
+      "steps": [
+        {
+          "do": "use",
+          "macro": "register_client",
+          "with": {
+            "redirect_uri": "http://127.0.0.1:53682/callback"
+          }
+        },
+        {
+          "do": "http",
+          "expect": {
+            "approvals_filed": 1,
+            "schema": "AuthorizePendingAnswer",
+            "status": 202
+          },
+          "headers": {
+            "Accept": "application/json"
+          },
+          "method": "GET",
+          "path_key": "authorize",
+          "query": {
+            "client_id": "{client_id}",
+            "code_challenge": "{challenge}",
+            "code_challenge_method": "S256",
+            "redirect_uri": "http://127.0.0.1:61001/callback",
+            "response_type": "code",
+            "state": "s-123"
+          },
+          "request_schema": "AuthorizationRequest"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "approvals_filed": 0,
+            "fields": {
+              "error": "invalid_request"
+            },
+            "redirect": null,
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "headers": {
+            "Accept": "application/json"
+          },
+          "method": "GET",
+          "path_key": "authorize",
+          "query": {
+            "client_id": "{client_id}",
+            "code_challenge": "{challenge}",
+            "code_challenge_method": "S256",
+            "redirect_uri": "http://localhost:61001/callback",
+            "response_type": "code",
+            "state": "s-123"
+          },
+          "request_schema": "AuthorizationRequest"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "approvals_filed": 0,
+            "fields": {
+              "error": "invalid_request"
+            },
+            "redirect": null,
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "headers": {
+            "Accept": "application/json"
+          },
+          "method": "GET",
+          "path_key": "authorize",
+          "query": {
+            "client_id": "{client_id}",
+            "code_challenge": "{challenge}",
+            "code_challenge_method": "S256",
+            "redirect_uri": "http://127.0.0.1:61001/other",
+            "response_type": "code",
+            "state": "s-123"
+          },
+          "request_schema": "AuthorizationRequest"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "approvals_filed": 0,
+            "fields": {
+              "error": "invalid_request"
+            },
+            "redirect": null,
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "headers": {
+            "Accept": "application/json"
+          },
+          "method": "GET",
+          "path_key": "authorize",
+          "query": {
+            "client_id": "{client_id}",
+            "code_challenge": "{challenge}",
+            "code_challenge_method": "S256",
+            "redirect_uri": "https://127.0.0.1:61001/callback",
+            "response_type": "code",
+            "state": "s-123"
+          },
+          "request_schema": "AuthorizationRequest"
+        }
+      ],
+      "title": "Loopback redirects match on any port, never across hosts or paths"
+    },
+    {
+      "id": "authorize-parameter-refusals",
+      "note": "The last three are acceptances: offline_access is ignored, and the origin alone names the same resource.",
+      "requirements": [
+        "FR-6"
+      ],
+      "steps": [
+        {
+          "do": "use",
+          "macro": "register_client"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "approvals_filed": 0,
+            "fields": {
+              "error": "invalid_request"
+            },
+            "redirect": null,
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "headers": {
+            "Accept": "application/json"
+          },
+          "method": "GET",
+          "path_key": "authorize",
+          "query": {
+            "client_id": "{prefix}_cl_AAAAAAAAAAAAAAAAAAAAAA",
+            "code_challenge": "{challenge}",
+            "code_challenge_method": "S256",
+            "redirect_uri": "{redirect_uri}",
+            "response_type": "code",
+            "state": "s-123"
+          },
+          "request_schema": "AuthorizationRequest"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "approvals_filed": 0,
+            "fields": {
+              "error": "invalid_request"
+            },
+            "redirect": null,
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "headers": {
+            "Accept": "application/json"
+          },
+          "method": "GET",
+          "path_key": "authorize",
+          "query": {
+            "code_challenge": "{challenge}",
+            "code_challenge_method": "S256",
+            "redirect_uri": "{redirect_uri}",
+            "response_type": "code",
+            "state": "s-123"
+          },
+          "request_schema": "AuthorizationRequest"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "approvals_filed": 0,
+            "fields": {
+              "error": "invalid_request"
+            },
+            "redirect": null,
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "headers": {
+            "Accept": "application/json"
+          },
+          "method": "GET",
+          "path_key": "authorize",
+          "query": {
+            "client_id": "{client_id}",
+            "code_challenge": "{challenge}",
+            "code_challenge_method": "S256",
+            "response_type": "code",
+            "state": "s-123"
+          },
+          "request_schema": "AuthorizationRequest"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "approvals_filed": 0,
+            "fields": {
+              "error": "invalid_request"
+            },
+            "redirect": null,
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "headers": {
+            "Accept": "application/json"
+          },
+          "method": "GET",
+          "path_key": "authorize",
+          "query": {
+            "client_id": "{client_id}",
+            "code_challenge": "{challenge}",
+            "code_challenge_method": "S256",
+            "redirect_uri": "http://127.0.0.1:53682/elsewhere",
+            "response_type": "code",
+            "state": "s-123"
+          },
+          "request_schema": "AuthorizationRequest"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "approvals_filed": 0,
+            "redirect": {
+              "fields": {
+                "error": "unsupported_response_type",
+                "iss": "{issuer}",
+                "state": "s-123"
+              },
+              "schema": "AuthorizationRedirectError",
+              "to": "{redirect_uri}"
+            },
+            "status": 302
+          },
+          "headers": {
+            "Accept": "application/json"
+          },
+          "method": "GET",
+          "path_key": "authorize",
+          "query": {
+            "client_id": "{client_id}",
+            "code_challenge": "{challenge}",
+            "code_challenge_method": "S256",
+            "redirect_uri": "{redirect_uri}",
+            "response_type": "token",
+            "state": "s-123"
+          },
+          "request_schema": "AuthorizationRequest"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "approvals_filed": 0,
+            "redirect": {
+              "fields": {
+                "error": "invalid_request",
+                "iss": "{issuer}",
+                "state": "s-123"
+              },
+              "schema": "AuthorizationRedirectError",
+              "to": "{redirect_uri}"
+            },
+            "status": 302
+          },
+          "headers": {
+            "Accept": "application/json"
+          },
+          "method": "GET",
+          "path_key": "authorize",
+          "query": {
+            "client_id": "{client_id}",
+            "code_challenge_method": "S256",
+            "redirect_uri": "{redirect_uri}",
+            "response_type": "code",
+            "state": "s-123"
+          },
+          "request_schema": "AuthorizationRequest"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "approvals_filed": 0,
+            "redirect": {
+              "fields": {
+                "error": "invalid_request",
+                "iss": "{issuer}",
+                "state": "s-123"
+              },
+              "schema": "AuthorizationRedirectError",
+              "to": "{redirect_uri}"
+            },
+            "status": 302
+          },
+          "headers": {
+            "Accept": "application/json"
+          },
+          "method": "GET",
+          "path_key": "authorize",
+          "query": {
+            "client_id": "{client_id}",
+            "code_challenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-c",
+            "code_challenge_method": "S256",
+            "redirect_uri": "{redirect_uri}",
+            "response_type": "code",
+            "state": "s-123"
+          },
+          "request_schema": "AuthorizationRequest"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "approvals_filed": 0,
+            "redirect": {
+              "fields": {
+                "error": "invalid_request",
+                "iss": "{issuer}",
+                "state": "s-123"
+              },
+              "schema": "AuthorizationRedirectError",
+              "to": "{redirect_uri}"
+            },
+            "status": 302
+          },
+          "headers": {
+            "Accept": "application/json"
+          },
+          "method": "GET",
+          "path_key": "authorize",
+          "query": {
+            "client_id": "{client_id}",
+            "code_challenge": "{challenge}",
+            "code_challenge_method": "plain",
+            "redirect_uri": "{redirect_uri}",
+            "response_type": "code",
+            "state": "s-123"
+          },
+          "request_schema": "AuthorizationRequest"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "approvals_filed": 0,
+            "redirect": {
+              "fields": {
+                "error": "invalid_request",
+                "iss": "{issuer}",
+                "state": "s-123"
+              },
+              "schema": "AuthorizationRedirectError",
+              "to": "{redirect_uri}"
+            },
+            "status": 302
+          },
+          "headers": {
+            "Accept": "application/json"
+          },
+          "method": "GET",
+          "path_key": "authorize",
+          "query": {
+            "client_id": "{client_id}",
+            "code_challenge": "{challenge}",
+            "redirect_uri": "{redirect_uri}",
+            "response_type": "code",
+            "state": "s-123"
+          },
+          "request_schema": "AuthorizationRequest"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "approvals_filed": 0,
+            "redirect": {
+              "fields": {
+                "error": "invalid_request",
+                "iss": "{issuer}"
+              },
+              "schema": "AuthorizationRedirectError",
+              "to": "{redirect_uri}"
+            },
+            "status": 302
+          },
+          "headers": {
+            "Accept": "application/json"
+          },
+          "method": "GET",
+          "path_key": "authorize",
+          "query": {
+            "client_id": "{client_id}",
+            "code_challenge": "{challenge}",
+            "code_challenge_method": "S256",
+            "redirect_uri": "{redirect_uri}",
+            "response_type": "code"
+          },
+          "request_schema": "AuthorizationRequest"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "approvals_filed": 0,
+            "redirect": {
+              "fields": {
+                "error": "invalid_target",
+                "iss": "{issuer}",
+                "state": "s-123"
+              },
+              "schema": "AuthorizationRedirectError",
+              "to": "{redirect_uri}"
+            },
+            "status": 302
+          },
+          "headers": {
+            "Accept": "application/json"
+          },
+          "method": "GET",
+          "path_key": "authorize",
+          "query": {
+            "client_id": "{client_id}",
+            "code_challenge": "{challenge}",
+            "code_challenge_method": "S256",
+            "redirect_uri": "{redirect_uri}",
+            "resource": "https://elsewhere.example/mcp",
+            "response_type": "code",
+            "state": "s-123"
+          },
+          "request_schema": "AuthorizationRequest"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "approvals_filed": 0,
+            "redirect": {
+              "fields": {
+                "error": "invalid_target",
+                "iss": "{issuer}",
+                "state": "s-123"
+              },
+              "schema": "AuthorizationRedirectError",
+              "to": "{redirect_uri}"
+            },
+            "status": 302
+          },
+          "headers": {
+            "Accept": "application/json"
+          },
+          "method": "GET",
+          "path_key": "authorize",
+          "query": {
+            "client_id": "{client_id}",
+            "code_challenge": "{challenge}",
+            "code_challenge_method": "S256",
+            "redirect_uri": "{redirect_uri}",
+            "resource": "{other_resource}",
+            "response_type": "code",
+            "state": "s-123"
+          },
+          "request_schema": "AuthorizationRequest"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "approvals_filed": 0,
+            "redirect": {
+              "fields": {
+                "error": "invalid_scope",
+                "iss": "{issuer}",
+                "state": "s-123"
+              },
+              "schema": "AuthorizationRedirectError",
+              "to": "{redirect_uri}"
+            },
+            "status": 302
+          },
+          "headers": {
+            "Accept": "application/json"
+          },
+          "method": "GET",
+          "path_key": "authorize",
+          "query": {
+            "client_id": "{client_id}",
+            "code_challenge": "{challenge}",
+            "code_challenge_method": "S256",
+            "redirect_uri": "{redirect_uri}",
+            "response_type": "code",
+            "scope": "admin",
+            "state": "s-123"
+          },
+          "request_schema": "AuthorizationRequest"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "approvals_filed": 1,
+            "schema": "AuthorizePendingAnswer",
+            "status": 202
+          },
+          "headers": {
+            "Accept": "application/json"
+          },
+          "method": "GET",
+          "path_key": "authorize",
+          "query": {
+            "client_id": "{client_id}",
+            "code_challenge": "{challenge}",
+            "code_challenge_method": "S256",
+            "redirect_uri": "{redirect_uri}",
+            "response_type": "code",
+            "scope": "full offline_access",
+            "state": "s-123"
+          },
+          "request_schema": "AuthorizationRequest"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "approvals_filed": 1,
+            "schema": "AuthorizePendingAnswer",
+            "status": 202
+          },
+          "headers": {
+            "Accept": "application/json"
+          },
+          "method": "GET",
+          "path_key": "authorize",
+          "query": {
+            "client_id": "{client_id}",
+            "code_challenge": "{challenge}",
+            "code_challenge_method": "S256",
+            "redirect_uri": "{redirect_uri}",
+            "resource": "{origin}",
+            "response_type": "code",
+            "state": "s-123"
+          },
+          "request_schema": "AuthorizationRequest"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "approvals_filed": 1,
+            "schema": "AuthorizePendingAnswer",
+            "status": 202
+          },
+          "headers": {
+            "Accept": "application/json"
+          },
+          "method": "GET",
+          "path_key": "authorize",
+          "query": {
+            "client_id": "{client_id}",
+            "code_challenge": "{challenge}",
+            "code_challenge_method": "S256",
+            "redirect_uri": "{redirect_uri}",
+            "resource": "{resource}",
+            "response_type": "code",
+            "state": "s-123"
+          },
+          "request_schema": "AuthorizationRequest"
+        }
+      ],
+      "title": "Every bad FR-6 parameter files nothing and answers the OAuth error"
+    },
+    {
+      "id": "agent-decision-refused",
+      "note": "Removing the agent refusal on the decision route must turn this case red (FR-8 negative control).",
+      "requirements": [
+        "FR-8",
+        "BR-5"
+      ],
+      "steps": [
+        {
+          "do": "use",
+          "macro": "register_client"
+        },
+        {
+          "do": "use",
+          "macro": "file_request"
+        },
+        {
+          "approval": "{approval_id}",
+          "as": "agent",
+          "decision": "approve",
+          "do": "operator_decide",
+          "expect": {
+            "approval_status": "pending",
+            "refused": true,
+            "status": 403
+          }
+        },
+        {
+          "approval": "{approval_id}",
+          "as": "agent",
+          "decision": "deny",
+          "do": "operator_decide",
+          "expect": {
+            "approval_status": "pending",
+            "refused": true,
+            "status": 403
+          }
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "status": "pending"
+            },
+            "schema": "AuthorizeStatusAnswer",
+            "status": 200
+          },
+          "method": "GET",
+          "path_key": "authorize_status",
+          "query": {
+            "handle": "{handle}"
+          },
+          "request_schema": "AuthorizeHandleQuery"
+        },
+        {
+          "do": "registry_check",
+          "expect": {
+            "action": "mcp_client_connect",
+            "tools_touching_action": 0
+          }
+        }
+      ],
+      "title": "An agent cannot decide a client connection (critical control)"
+    },
+    {
+      "id": "approve-issues-one-code",
+      "requirements": [
+        "FR-9",
+        "RFC 9207"
+      ],
+      "steps": [
+        {
+          "do": "use",
+          "macro": "register_client"
+        },
+        {
+          "do": "use",
+          "macro": "file_request"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "status": "pending"
+            },
+            "schema": "AuthorizeStatusAnswer",
+            "status": 200
+          },
+          "method": "GET",
+          "path_key": "authorize_status",
+          "query": {
+            "handle": "{handle}"
+          },
+          "request_schema": "AuthorizeHandleQuery"
+        },
+        {
+          "do": "use",
+          "macro": "approve_and_get_code"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "approvals_filed": 0,
+            "fields": {
+              "error": "invalid_request"
+            },
+            "redirect": null,
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "method": "GET",
+          "note": "a second continue mints no second code",
+          "path_key": "authorize_continue",
+          "query": {
+            "handle": "{handle}"
+          },
+          "request_schema": "AuthorizeHandleQuery"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "status": "completed"
+            },
+            "schema": "AuthorizeStatusAnswer",
+            "status": 200
+          },
+          "method": "GET",
+          "path_key": "authorize_status",
+          "query": {
+            "handle": "{handle}"
+          },
+          "request_schema": "AuthorizeHandleQuery"
+        }
+      ],
+      "title": "Approve redirects once with code, state and iss"
+    },
+    {
+      "id": "deny-then-cooldown",
+      "requirements": [
+        "FR-9",
+        "D10"
+      ],
+      "steps": [
+        {
+          "do": "use",
+          "macro": "register_client"
+        },
+        {
+          "do": "use",
+          "macro": "file_request"
+        },
+        {
+          "approval": "{approval_id}",
+          "as": "operator",
+          "decision": "deny",
+          "do": "operator_decide",
+          "expect": {
+            "approval_status": "denied",
+            "refused": false
+          }
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "status": "denied"
+            },
+            "schema": "AuthorizeStatusAnswer",
+            "status": 200
+          },
+          "method": "GET",
+          "path_key": "authorize_status",
+          "query": {
+            "handle": "{handle}"
+          },
+          "request_schema": "AuthorizeHandleQuery"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "redirect": {
+              "fields": {
+                "error": "access_denied",
+                "iss": "{issuer}",
+                "state": "s-123"
+              },
+              "schema": "AuthorizationRedirectError",
+              "to": "{redirect_uri}"
+            },
+            "status": 302
+          },
+          "method": "GET",
+          "path_key": "authorize_continue",
+          "query": {
+            "handle": "{handle}"
+          },
+          "request_schema": "AuthorizeHandleQuery"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "approvals_filed": 0,
+            "redirect": {
+              "fields": {
+                "error": "access_denied",
+                "iss": "{issuer}",
+                "state": "s-123"
+              },
+              "schema": "AuthorizationRedirectError",
+              "to": "{redirect_uri}"
+            },
+            "status": 302
+          },
+          "headers": {
+            "Accept": "application/json"
+          },
+          "method": "GET",
+          "path_key": "authorize",
+          "query": {
+            "client_id": "{client_id}",
+            "code_challenge": "{challenge}",
+            "code_challenge_method": "S256",
+            "redirect_uri": "{redirect_uri}",
+            "response_type": "code",
+            "state": "s-123"
+          },
+          "request_schema": "AuthorizationRequest"
+        },
+        {
+          "do": "clock_advance",
+          "seconds": "$const:lifetimes.deny_cooldown_seconds+1"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "approvals_filed": 1,
+            "schema": "AuthorizePendingAnswer",
+            "status": 202
+          },
+          "headers": {
+            "Accept": "application/json"
+          },
+          "method": "GET",
+          "path_key": "authorize",
+          "query": {
+            "client_id": "{client_id}",
+            "code_challenge": "{challenge}",
+            "code_challenge_method": "S256",
+            "redirect_uri": "{redirect_uri}",
+            "response_type": "code",
+            "state": "s-123"
+          },
+          "request_schema": "AuthorizationRequest"
+        }
+      ],
+      "title": "Deny redirects access_denied; the client may file again only after the cooldown"
+    },
+    {
+      "id": "approval-expires",
+      "requirements": [
+        "FR-9",
+        "D10"
+      ],
+      "steps": [
+        {
+          "do": "use",
+          "macro": "register_client"
+        },
+        {
+          "do": "use",
+          "macro": "file_request"
+        },
+        {
+          "do": "clock_advance",
+          "seconds": "$const:lifetimes.approval_pending_seconds+1"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "status": "expired"
+            },
+            "schema": "AuthorizeStatusAnswer",
+            "status": 200
+          },
+          "method": "GET",
+          "path_key": "authorize_status",
+          "query": {
+            "handle": "{handle}"
+          },
+          "request_schema": "AuthorizeHandleQuery"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "redirect": {
+              "fields": {
+                "error": "access_denied",
+                "iss": "{issuer}",
+                "state": "s-123"
+              },
+              "schema": "AuthorizationRedirectError",
+              "to": "{redirect_uri}"
+            },
+            "status": 302
+          },
+          "method": "GET",
+          "path_key": "authorize_continue",
+          "query": {
+            "handle": "{handle}"
+          },
+          "request_schema": "AuthorizeHandleQuery"
+        },
+        {
+          "approval": "{approval_id}",
+          "do": "approval_read",
+          "expect": {
+            "fields": {
+              "status": "expired"
+            },
+            "schema": "ClientConnectionApproval"
+          }
+        },
+        {
+          "approval": "{approval_id}",
+          "as": "operator",
+          "decision": "approve",
+          "do": "operator_decide",
+          "expect": {
+            "approval_status": "expired",
+            "refused": true,
+            "status": 409
+          }
+        }
+      ],
+      "title": "An approval unanswered for 10 minutes expires with access_denied"
+    },
+    {
+      "id": "code-single-use",
+      "requirements": [
+        "FR-9",
+        "FR-10",
+        "OAuth 2.1 §4.1.3"
+      ],
+      "steps": [
+        {
+          "do": "use",
+          "macro": "connect"
+        },
+        {
+          "authorization": "Bearer {access_token}",
+          "do": "mcp_call",
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "error": "invalid_grant"
+            },
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "form": {
+            "client_id": "{client_id}",
+            "code": "{code}",
+            "code_verifier": "{verifier}",
+            "grant_type": "authorization_code",
+            "redirect_uri": "{redirect_uri}"
+          },
+          "method": "POST",
+          "path_key": "token",
+          "request_schema": "TokenRequestAuthorizationCode"
+        },
+        {
+          "authorization": "Bearer {access_token}",
+          "do": "mcp_call",
+          "expect": {
+            "status": 401,
+            "www_authenticate": "invalid_token"
+          }
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "error": "invalid_grant"
+            },
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "form": {
+            "client_id": "{client_id}",
+            "grant_type": "refresh_token",
+            "refresh_token": "{refresh_token}"
+          },
+          "method": "POST",
+          "path_key": "token",
+          "request_schema": "TokenRequestRefresh"
+        },
+        {
+          "do": "connected_clients_read",
+          "expect": {
+            "fields": {
+              "revoked_reason": "authorization_code_reuse",
+              "status": "revoked"
+            },
+            "row_for": "{client_id}",
+            "schema": "ConnectedClientRow"
+          }
+        }
+      ],
+      "title": "A code works once; its reuse is refused and ends what it issued"
+    },
+    {
+      "id": "code-expiry",
+      "requirements": [
+        "FR-9"
+      ],
+      "steps": [
+        {
+          "do": "use",
+          "macro": "register_client"
+        },
+        {
+          "do": "use",
+          "macro": "file_request"
+        },
+        {
+          "do": "use",
+          "macro": "approve_and_get_code"
+        },
+        {
+          "do": "clock_advance",
+          "seconds": "$const:lifetimes.authorization_code_seconds+1"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "error": "invalid_grant"
+            },
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "form": {
+            "client_id": "{client_id}",
+            "code": "{code}",
+            "code_verifier": "{verifier}",
+            "grant_type": "authorization_code",
+            "redirect_uri": "{redirect_uri}"
+          },
+          "method": "POST",
+          "path_key": "token",
+          "request_schema": "TokenRequestAuthorizationCode"
+        }
+      ],
+      "title": "A code older than 60 seconds is refused"
+    },
+    {
+      "id": "code-binding",
+      "note": "Each refusal uses a fresh code, so the contract does not depend on whether a refused exchange consumes it.",
+      "requirements": [
+        "FR-9",
+        "FR-10",
+        "FR-12"
+      ],
+      "steps": [
+        {
+          "do": "use",
+          "macro": "register_client",
+          "with": {
+            "redirect_uri": "http://127.0.0.1:53682/callback"
+          }
+        },
+        {
+          "do": "save",
+          "values": {
+            "client_a": "{client_id}"
+          }
+        },
+        {
+          "do": "use",
+          "macro": "register_client",
+          "with": {
+            "redirect_uri": "http://127.0.0.1:53682/callback"
+          }
+        },
+        {
+          "do": "save",
+          "values": {
+            "client_b": "{client_id}",
+            "client_id": "{client_a}"
+          }
+        },
+        {
+          "do": "use",
+          "macro": "file_request"
+        },
+        {
+          "do": "use",
+          "macro": "approve_and_get_code"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "error": "invalid_grant"
+            },
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "form": {
+            "client_id": "{client_id}",
+            "code": "{code}",
+            "code_verifier": "{verifier}",
+            "grant_type": "authorization_code",
+            "redirect_uri": "http://127.0.0.1:61001/callback"
+          },
+          "method": "POST",
+          "path_key": "token",
+          "request_schema": "TokenRequestAuthorizationCode"
+        },
+        {
+          "do": "use",
+          "macro": "file_request"
+        },
+        {
+          "do": "use",
+          "macro": "approve_and_get_code"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "error": "invalid_grant"
+            },
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "form": {
+            "client_id": "{client_id}",
+            "code": "{code}",
+            "code_verifier": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+            "grant_type": "authorization_code",
+            "redirect_uri": "{redirect_uri}"
+          },
+          "method": "POST",
+          "path_key": "token",
+          "request_schema": "TokenRequestAuthorizationCode"
+        },
+        {
+          "do": "use",
+          "macro": "file_request"
+        },
+        {
+          "do": "use",
+          "macro": "approve_and_get_code"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "error": "invalid_grant"
+            },
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "form": {
+            "client_id": "{client_b}",
+            "code": "{code}",
+            "code_verifier": "{verifier}",
+            "grant_type": "authorization_code",
+            "redirect_uri": "{redirect_uri}"
+          },
+          "method": "POST",
+          "path_key": "token",
+          "request_schema": "TokenRequestAuthorizationCode"
+        },
+        {
+          "do": "use",
+          "macro": "file_request"
+        },
+        {
+          "do": "use",
+          "macro": "approve_and_get_code"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "error": "invalid_target"
+            },
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "form": {
+            "client_id": "{client_id}",
+            "code": "{code}",
+            "code_verifier": "{verifier}",
+            "grant_type": "authorization_code",
+            "redirect_uri": "{redirect_uri}",
+            "resource": "{other_resource}"
+          },
+          "method": "POST",
+          "path_key": "token",
+          "request_schema": "TokenRequestAuthorizationCode"
+        },
+        {
+          "do": "use",
+          "macro": "file_request"
+        },
+        {
+          "do": "use",
+          "macro": "approve_and_get_code"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "error": "invalid_grant"
+            },
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "form": {
+            "client_id": "{client_id}",
+            "code": "{code}",
+            "code_verifier": "{verifier}",
+            "grant_type": "authorization_code",
+            "redirect_uri": "{redirect_uri}"
+          },
+          "method": "POST",
+          "origin": "{other_origin}",
+          "path_key": "token",
+          "request_schema": "TokenRequestAuthorizationCode"
+        },
+        {
+          "do": "use",
+          "macro": "file_request"
+        },
+        {
+          "do": "use",
+          "macro": "approve_and_get_code"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "headers": {
+              "Cache-Control": "no-store"
+            },
+            "schema": "TokenAnswer",
+            "status": 200
+          },
+          "form": {
+            "client_id": "{client_id}",
+            "code": "{code}",
+            "code_verifier": "{verifier}",
+            "grant_type": "authorization_code",
+            "redirect_uri": "{redirect_uri}"
+          },
+          "method": "POST",
+          "path_key": "token",
+          "request_schema": "TokenRequestAuthorizationCode",
+          "save": {
+            "access_token": "body.access_token",
+            "refresh_token": "body.refresh_token"
+          }
+        }
+      ],
+      "title": "A code is bound to client, redirect address, verifier and origin"
+    },
+    {
+      "id": "pkce-verifier-format",
+      "requirements": [
+        "FR-10",
+        "RFC 7636 §4.1"
+      ],
+      "steps": [
+        {
+          "do": "use",
+          "macro": "register_client"
+        },
+        {
+          "do": "use",
+          "macro": "file_request"
+        },
+        {
+          "do": "use",
+          "macro": "approve_and_get_code"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "error": "invalid_request"
+            },
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "form": {
+            "client_id": "{client_id}",
+            "code": "{code}",
+            "code_verifier": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+            "grant_type": "authorization_code",
+            "redirect_uri": "{redirect_uri}"
+          },
+          "method": "POST",
+          "path_key": "token",
+          "request_schema": "TokenRequestAuthorizationCode"
+        },
+        {
+          "do": "use",
+          "macro": "file_request"
+        },
+        {
+          "do": "use",
+          "macro": "approve_and_get_code"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "error": "invalid_request"
+            },
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "form": {
+            "client_id": "{client_id}",
+            "code": "{code}",
+            "code_verifier": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+            "grant_type": "authorization_code",
+            "redirect_uri": "{redirect_uri}"
+          },
+          "method": "POST",
+          "path_key": "token",
+          "request_schema": "TokenRequestAuthorizationCode"
+        },
+        {
+          "do": "use",
+          "macro": "file_request"
+        },
+        {
+          "do": "use",
+          "macro": "approve_and_get_code"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "error": "invalid_request"
+            },
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "form": {
+            "client_id": "{client_id}",
+            "code": "{code}",
+            "code_verifier": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+",
+            "grant_type": "authorization_code",
+            "redirect_uri": "{redirect_uri}"
+          },
+          "method": "POST",
+          "path_key": "token",
+          "request_schema": "TokenRequestAuthorizationCode"
+        },
+        {
+          "do": "use",
+          "macro": "file_request"
+        },
+        {
+          "do": "use",
+          "macro": "approve_and_get_code"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "error": "invalid_request"
+            },
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "form": {
+            "client_id": "{client_id}",
+            "code": "{code}",
+            "code_verifier": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/",
+            "grant_type": "authorization_code",
+            "redirect_uri": "{redirect_uri}"
+          },
+          "method": "POST",
+          "path_key": "token",
+          "request_schema": "TokenRequestAuthorizationCode"
+        },
+        {
+          "do": "use",
+          "macro": "file_request"
+        },
+        {
+          "do": "use",
+          "macro": "approve_and_get_code"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "error": "invalid_request"
+            },
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "form": {
+            "client_id": "{client_id}",
+            "code": "{code}",
+            "code_verifier": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+            "grant_type": "authorization_code",
+            "redirect_uri": "{redirect_uri}"
+          },
+          "method": "POST",
+          "path_key": "token",
+          "request_schema": "TokenRequestAuthorizationCode"
+        },
+        {
+          "do": "use",
+          "macro": "file_request"
+        },
+        {
+          "do": "use",
+          "macro": "approve_and_get_code"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "error": "invalid_request"
+            },
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "form": {
+            "client_id": "{client_id}",
+            "code": "{code}",
+            "code_verifier": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA ",
+            "grant_type": "authorization_code",
+            "redirect_uri": "{redirect_uri}"
+          },
+          "method": "POST",
+          "path_key": "token",
+          "request_schema": "TokenRequestAuthorizationCode"
+        },
+        {
+          "do": "compute_s256",
+          "save_as": "challenge",
+          "verifier": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+        },
+        {
+          "do": "save",
+          "values": {
+            "verifier": "BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB"
+          }
+        },
+        {
+          "do": "use",
+          "macro": "file_request"
+        },
+        {
+          "do": "use",
+          "macro": "approve_and_get_code"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "headers": {
+              "Cache-Control": "no-store"
+            },
+            "schema": "TokenAnswer",
+            "status": 200
+          },
+          "form": {
+            "client_id": "{client_id}",
+            "code": "{code}",
+            "code_verifier": "{verifier}",
+            "grant_type": "authorization_code",
+            "redirect_uri": "{redirect_uri}"
+          },
+          "method": "POST",
+          "path_key": "token",
+          "request_schema": "TokenRequestAuthorizationCode",
+          "save": {
+            "access_token": "body.access_token",
+            "refresh_token": "body.refresh_token"
+          }
+        },
+        {
+          "authorization": "Bearer {access_token}",
+          "do": "mcp_call",
+          "expect": {
+            "status": 200
+          }
+        }
+      ],
+      "title": "Verifier length and charset are checked before the comparison"
+    },
+    {
+      "id": "token-answer",
+      "note": "store_check searches every table and log the app writes for the values, and for their base64 and percent encodings (memory leak-tests-must-look-for-the-encoded-form).",
+      "requirements": [
+        "FR-10",
+        "BR-6"
+      ],
+      "steps": [
+        {
+          "do": "use",
+          "macro": "connect"
+        },
+        {
+          "authorization": "Bearer {access_token}",
+          "do": "mcp_call",
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "do": "store_check",
+          "expect": {
+            "plaintext_absent": [
+              "{access_token}",
+              "{refresh_token}",
+              "{code}",
+              "{verifier}"
+            ]
+          }
+        }
+      ],
+      "title": "The token answer is opaque, bound, uncached, and nothing is stored in plain text"
+    },
+    {
+      "id": "refresh-rotation",
+      "requirements": [
+        "FR-11",
+        "D4"
+      ],
+      "steps": [
+        {
+          "do": "use",
+          "macro": "connect"
+        },
+        {
+          "do": "save",
+          "values": {
+            "at1": "{access_token}",
+            "rt1": "{refresh_token}"
+          }
+        },
+        {
+          "do": "http",
+          "expect": {
+            "headers": {
+              "Cache-Control": "no-store"
+            },
+            "schema": "TokenAnswer",
+            "status": 200
+          },
+          "form": {
+            "client_id": "{client_id}",
+            "grant_type": "refresh_token",
+            "refresh_token": "{rt1}"
+          },
+          "method": "POST",
+          "path_key": "token",
+          "request_schema": "TokenRequestRefresh",
+          "save": {
+            "access_token": "body.access_token",
+            "refresh_token": "body.refresh_token"
+          }
+        },
+        {
+          "do": "assert_different",
+          "values": [
+            "{rt1}",
+            "{refresh_token}"
+          ]
+        },
+        {
+          "do": "assert_different",
+          "values": [
+            "{at1}",
+            "{access_token}"
+          ]
+        },
+        {
+          "authorization": "Bearer {access_token}",
+          "do": "mcp_call",
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "authorization": "Bearer {at1}",
+          "do": "mcp_call",
+          "expect": {
+            "status": 200
+          },
+          "note": "the previous access token lives until its own expiry"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "headers": {
+              "Cache-Control": "no-store"
+            },
+            "schema": "TokenAnswer",
+            "status": 200
+          },
+          "form": {
+            "client_id": "{client_id}",
+            "grant_type": "refresh_token",
+            "refresh_token": "{refresh_token}"
+          },
+          "method": "POST",
+          "path_key": "token",
+          "request_schema": "TokenRequestRefresh",
+          "save": {
+            "access_token": "body.access_token",
+            "refresh_token": "body.refresh_token"
+          }
+        }
+      ],
+      "title": "Refresh answers a new pair and the old refresh token stops working"
+    },
+    {
+      "id": "refresh-reuse-revokes-client",
+      "requirements": [
+        "FR-11",
+        "BR-6"
+      ],
+      "steps": [
+        {
+          "do": "use",
+          "macro": "connect"
+        },
+        {
+          "do": "save",
+          "values": {
+            "rt1": "{refresh_token}"
+          }
+        },
+        {
+          "do": "http",
+          "expect": {
+            "headers": {
+              "Cache-Control": "no-store"
+            },
+            "schema": "TokenAnswer",
+            "status": 200
+          },
+          "form": {
+            "client_id": "{client_id}",
+            "grant_type": "refresh_token",
+            "refresh_token": "{rt1}"
+          },
+          "method": "POST",
+          "path_key": "token",
+          "request_schema": "TokenRequestRefresh",
+          "save": {
+            "access_token": "body.access_token",
+            "refresh_token": "body.refresh_token"
+          }
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "error": "invalid_grant"
+            },
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "form": {
+            "client_id": "{client_id}",
+            "grant_type": "refresh_token",
+            "refresh_token": "{rt1}"
+          },
+          "method": "POST",
+          "path_key": "token",
+          "request_schema": "TokenRequestRefresh"
+        },
+        {
+          "authorization": "Bearer {access_token}",
+          "do": "mcp_call",
+          "expect": {
+            "status": 401,
+            "www_authenticate": "invalid_token"
+          }
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "error": "invalid_grant"
+            },
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "form": {
+            "client_id": "{client_id}",
+            "grant_type": "refresh_token",
+            "refresh_token": "{refresh_token}"
+          },
+          "method": "POST",
+          "path_key": "token",
+          "request_schema": "TokenRequestRefresh"
+        },
+        {
+          "do": "connected_clients_read",
+          "expect": {
+            "fields": {
+              "revoked_reason": "refresh_token_reuse",
+              "status": "revoked"
+            },
+            "row_for": "{client_id}",
+            "schema": "ConnectedClientRow"
+          }
+        }
+      ],
+      "title": "Reusing a rotated refresh token revokes every token of the client"
+    },
+    {
+      "id": "refresh-idle-expiry",
+      "requirements": [
+        "FR-11",
+        "D4"
+      ],
+      "steps": [
+        {
+          "do": "use",
+          "macro": "connect"
+        },
+        {
+          "do": "clock_advance",
+          "seconds": "$const:lifetimes.refresh_token_idle_seconds+1"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "error": "invalid_grant"
+            },
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "form": {
+            "client_id": "{client_id}",
+            "grant_type": "refresh_token",
+            "refresh_token": "{refresh_token}"
+          },
+          "method": "POST",
+          "path_key": "token",
+          "request_schema": "TokenRequestRefresh"
+        }
+      ],
+      "title": "A refresh token unused for 90 days is refused"
+    },
+    {
+      "id": "refresh-scope",
+      "requirements": [
+        "FR-11",
+        "D9"
+      ],
+      "steps": [
+        {
+          "do": "use",
+          "macro": "connect"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "error": "invalid_scope"
+            },
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "form": {
+            "client_id": "{client_id}",
+            "grant_type": "refresh_token",
+            "refresh_token": "{refresh_token}",
+            "scope": "admin"
+          },
+          "method": "POST",
+          "path_key": "token",
+          "request_schema": "TokenRequestRefresh"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "headers": {
+              "Cache-Control": "no-store"
+            },
+            "schema": "TokenAnswer",
+            "status": 200
+          },
+          "form": {
+            "client_id": "{client_id}",
+            "grant_type": "refresh_token",
+            "refresh_token": "{refresh_token}",
+            "scope": "full"
+          },
+          "method": "POST",
+          "path_key": "token",
+          "request_schema": "TokenRequestRefresh",
+          "save": {
+            "access_token": "body.access_token",
+            "refresh_token": "body.refresh_token"
+          }
+        }
+      ],
+      "title": "Refresh accepts scope full and refuses any other"
+    },
+    {
+      "id": "access-token-expiry",
+      "requirements": [
+        "FR-10",
+        "D4"
+      ],
+      "steps": [
+        {
+          "do": "use",
+          "macro": "connect"
+        },
+        {
+          "do": "clock_advance",
+          "seconds": "$const:lifetimes.access_token_seconds+1"
+        },
+        {
+          "authorization": "Bearer {access_token}",
+          "do": "mcp_call",
+          "expect": {
+            "status": 401,
+            "www_authenticate": "invalid_token"
+          }
+        }
+      ],
+      "title": "An access token older than one hour answers 401"
+    },
+    {
+      "id": "cross-app-and-cross-origin-refused",
+      "requirements": [
+        "FR-12",
+        "BR-7"
+      ],
+      "steps": [
+        {
+          "do": "use",
+          "macro": "connect"
+        },
+        {
+          "authorization": "Bearer {other_app_prefix}_at_{random43}",
+          "do": "mcp_call",
+          "expect": {
+            "status": 401,
+            "www_authenticate": "invalid_token"
+          }
+        },
+        {
+          "authorization": "Bearer {access_token}",
+          "do": "mcp_call",
+          "expect": {
+            "status": 401,
+            "www_authenticate": "invalid_token"
+          },
+          "note": "bound to {resource}; the same app's other origin is another resource",
+          "origin": "{other_origin}"
+        },
+        {
+          "authorization": "Bearer {refresh_token}",
+          "do": "mcp_call",
+          "expect": {
+            "status": 401,
+            "www_authenticate": "invalid_token"
+          },
+          "note": "a refresh token is not an access credential"
+        },
+        {
+          "authorization": "Bearer {code}",
+          "do": "mcp_call",
+          "expect": {
+            "status": 401,
+            "www_authenticate": "invalid_token"
+          }
+        }
+      ],
+      "title": "Another app's token and another origin's token are refused"
+    },
+    {
+      "id": "revoke-then-401",
+      "requirements": [
+        "FR-13",
+        "BR-6"
+      ],
+      "steps": [
+        {
+          "do": "use",
+          "macro": "connect"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "status": 200
+          },
+          "form": {
+            "client_id": "{client_id}",
+            "token": "{access_token}"
+          },
+          "method": "POST",
+          "path_key": "revoke",
+          "request_schema": "RevocationRequest"
+        },
+        {
+          "authorization": "Bearer {access_token}",
+          "do": "mcp_call",
+          "expect": {
+            "status": 401,
+            "www_authenticate": "invalid_token"
+          }
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "error": "invalid_grant"
+            },
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "form": {
+            "client_id": "{client_id}",
+            "grant_type": "refresh_token",
+            "refresh_token": "{refresh_token}"
+          },
+          "method": "POST",
+          "path_key": "token",
+          "request_schema": "TokenRequestRefresh"
+        },
+        {
+          "do": "use",
+          "macro": "connect"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "status": 200
+          },
+          "form": {
+            "client_id": "{client_id}",
+            "token": "{refresh_token}",
+            "token_type_hint": "refresh_token"
+          },
+          "method": "POST",
+          "path_key": "revoke",
+          "request_schema": "RevocationRequest"
+        },
+        {
+          "authorization": "Bearer {access_token}",
+          "do": "mcp_call",
+          "expect": {
+            "status": 401,
+            "www_authenticate": "invalid_token"
+          }
+        }
+      ],
+      "title": "Revoking a token ends its grant and the next call answers 401"
+    },
+    {
+      "id": "revoke-reveals-nothing",
+      "requirements": [
+        "FR-13",
+        "RFC 7009 §2.2"
+      ],
+      "steps": [
+        {
+          "do": "use",
+          "macro": "connect"
+        },
+        {
+          "do": "save",
+          "values": {
+            "at_a": "{access_token}",
+            "client_a": "{client_id}"
+          }
+        },
+        {
+          "do": "use",
+          "macro": "register_client"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "status": 200
+          },
+          "form": {
+            "client_id": "{client_id}",
+            "token": "{prefix}_at_{random43}"
+          },
+          "method": "POST",
+          "path_key": "revoke",
+          "request_schema": "RevocationRequest"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "status": 200
+          },
+          "form": {
+            "client_id": "{client_id}",
+            "token": "{at_a}"
+          },
+          "method": "POST",
+          "path_key": "revoke",
+          "request_schema": "RevocationRequest"
+        },
+        {
+          "authorization": "Bearer {at_a}",
+          "do": "mcp_call",
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "error": "invalid_client"
+            },
+            "schema": "OAuthErrorAnswer",
+            "status": 401
+          },
+          "form": {
+            "client_id": "{prefix}_cl_AAAAAAAAAAAAAAAAAAAAAA",
+            "token": "{at_a}"
+          },
+          "method": "POST",
+          "path_key": "revoke",
+          "request_schema": "RevocationRequest"
+        }
+      ],
+      "title": "Unknown and foreign tokens answer 200 and change nothing"
+    },
+    {
+      "id": "operator-revokes-one-client",
+      "note": "Removing the revoke wiring must turn this case red (FR-15 negative control).",
+      "requirements": [
+        "FR-15",
+        "BR-8"
+      ],
+      "steps": [
+        {
+          "do": "use",
+          "macro": "connect"
+        },
+        {
+          "do": "save",
+          "values": {
+            "at_a": "{access_token}",
+            "client_a": "{client_id}"
+          }
+        },
+        {
+          "do": "use",
+          "macro": "connect"
+        },
+        {
+          "as": "operator",
+          "client": "{client_a}",
+          "do": "operator_revoke",
+          "expect": {
+            "refused": false
+          }
+        },
+        {
+          "authorization": "Bearer {at_a}",
+          "do": "mcp_call",
+          "expect": {
+            "status": 401,
+            "www_authenticate": "invalid_token"
+          }
+        },
+        {
+          "authorization": "Bearer {access_token}",
+          "do": "mcp_call",
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "do": "connected_clients_read",
+          "expect": {
+            "fields": {
+              "revoked_reason": "operator",
+              "status": "revoked"
+            },
+            "row_for": "{client_a}",
+            "schema": "ConnectedClientRow"
+          }
+        }
+      ],
+      "title": "Revoke on a row ends that client only"
+    },
+    {
+      "id": "connected-clients-row",
+      "requirements": [
+        "FR-14"
+      ],
+      "steps": [
+        {
+          "do": "use",
+          "macro": "connect"
+        },
+        {
+          "authorization": "Bearer {access_token}",
+          "do": "mcp_call",
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "do": "clock_advance",
+          "seconds": "$const:lifetimes.last_used_write_interval_seconds+1"
+        },
+        {
+          "do": "connected_clients_read",
+          "expect": {
+            "fields": {
+              "client_name": "Conformance client",
+              "kind": "oauth",
+              "last_user_agent": "{user_agent}",
+              "redirect_uris": [
+                "http://127.0.0.1:53682/callback"
+              ],
+              "resource": "{resource}",
+              "revoked_reason": null,
+              "status": "active"
+            },
+            "not_null": [
+              "approved_by",
+              "approved_at",
+              "last_used_at",
+              "last_source_address"
+            ],
+            "row_for": "{client_id}",
+            "schema": "ConnectedClientRow"
+          }
+        }
+      ],
+      "title": "The Connected clients row has FR-14's fields and no secret"
+    },
+    {
+      "id": "ui-only-routes-refuse-agent",
+      "requirements": [
+        "FR-17",
+        "BR-10"
+      ],
+      "steps": [
+        {
+          "do": "use",
+          "macro": "connect"
+        },
+        {
+          "as": "agent",
+          "do": "connected_clients_read",
+          "expect": {
+            "refused": true,
+            "status": 403
+          }
+        },
+        {
+          "as": "agent",
+          "client": "{client_id}",
+          "do": "operator_revoke",
+          "expect": {
+            "refused": true,
+            "status": 403
+          }
+        },
+        {
+          "as": "agent",
+          "client_name": "agent-made",
+          "do": "operator_issue_key",
+          "expect": {
+            "refused": true,
+            "status": 403
+          }
+        },
+        {
+          "authorization": "Bearer {access_token}",
+          "do": "mcp_call",
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "do": "registry_check",
+          "expect": {
+            "action": "connected_clients",
+            "tools_touching_action": 0
+          }
+        }
+      ],
+      "title": "Listing, revoking and issuing keys refuse the agent header"
+    },
+    {
+      "id": "per-client-key",
+      "requirements": [
+        "FR-16",
+        "D8",
+        "BR-12"
+      ],
+      "steps": [
+        {
+          "as": "operator",
+          "client_name": "Old client",
+          "do": "operator_issue_key",
+          "expect": {
+            "fields": {
+              "kind": "key",
+              "shown_once": true
+            },
+            "refused": false,
+            "schema": "ClientKeyIssueAnswer"
+          },
+          "save": {
+            "client_id": "body.client_id",
+            "key": "body.key"
+          }
+        },
+        {
+          "authorization": "Bearer {key}",
+          "do": "mcp_call",
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "authorization": "Bearer {key}",
+          "do": "mcp_call",
+          "expect": {
+            "status": 200
+          },
+          "note": "a key is not bound to one origin",
+          "origin": "{other_origin}"
+        },
+        {
+          "do": "connected_clients_read",
+          "expect": {
+            "fields": {
+              "kind": "key",
+              "redirect_uris": [],
+              "resource": null
+            },
+            "row_for": "{client_id}",
+            "schema": "ConnectedClientRow"
+          }
+        },
+        {
+          "do": "store_check",
+          "expect": {
+            "plaintext_absent": [
+              "{key}"
+            ]
+          }
+        },
+        {
+          "as": "operator",
+          "client": "{client_id}",
+          "do": "operator_revoke",
+          "expect": {
+            "refused": false
+          }
+        },
+        {
+          "authorization": "Bearer {key}",
+          "do": "mcp_call",
+          "expect": {
+            "status": 401,
+            "www_authenticate": "invalid_token"
+          }
+        }
+      ],
+      "title": "A per-client key is shown once, works like the old token, and revokes"
+    },
+    {
+      "id": "legacy-token-accepted-and-counted",
+      "requirements": [
+        "FR-18",
+        "D5",
+        "BR-11"
+      ],
+      "steps": [
+        {
+          "do": "http",
+          "expect": {
+            "json_path_schema": {
+              "legacy_mcp_token": "LegacyMcpTokenHealth"
+            },
+            "status": 200
+          },
+          "method": "GET",
+          "path_key": "health",
+          "save": {
+            "count0": "body.legacy_mcp_token.count"
+          }
+        },
+        {
+          "authorization": "Bearer {legacy_token}",
+          "do": "mcp_call",
+          "expect": {
+            "status": 200
+          },
+          "headers": {
+            "User-Agent": "conformance-legacy/1"
+          }
+        },
+        {
+          "do": "http",
+          "expect": {
+            "body_excludes": [
+              "{legacy_token}"
+            ],
+            "json_path_contains": {
+              "legacy_mcp_token.sources": {
+                "user_agent": "conformance-legacy/1"
+              }
+            },
+            "json_path_fields": {
+              "legacy_mcp_token.accepted": true,
+              "legacy_mcp_token.count": "{count0}+1",
+              "legacy_mcp_token.in_use": true
+            },
+            "json_path_schema": {
+              "legacy_mcp_token": "LegacyMcpTokenHealth"
+            },
+            "status": 200
+          },
+          "method": "GET",
+          "path_key": "health"
+        }
+      ],
+      "title": "The static token still works during the window and every use is counted"
+    },
+    {
+      "id": "not-an-oauth-origin",
+      "requirements": [
+        "FR-1"
+      ],
+      "steps": [
+        {
+          "authorization": null,
+          "do": "mcp_call",
+          "expect": {
+            "status": 401,
+            "www_authenticate": "not_an_oauth_origin"
+          },
+          "origin": "{unmapped_origin}"
+        },
+        {
+          "authorization": "Bearer {legacy_token}",
+          "do": "mcp_call",
+          "expect": {
+            "status": 200
+          },
+          "origin": "{unmapped_origin}"
+        }
+      ],
+      "title": "A Host outside the origin table offers no OAuth discovery"
+    },
+    {
+      "id": "rate-limits",
+      "requirements": [
+        "FR-5",
+        "BRD §10"
+      ],
+      "steps": [
+        {
+          "do": "repeat",
+          "step": {
+            "do": "http",
+            "expect": {
+              "schema": "RegistrationAnswer",
+              "status": 201
+            },
+            "json": {
+              "redirect_uris": [
+                "http://127.0.0.1:53682/callback"
+              ]
+            },
+            "method": "POST",
+            "path_key": "register",
+            "request_schema": "RegistrationRequest"
+          },
+          "times": "$const:rate_limits.registrations_per_source_per_hour"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "error": "temporarily_unavailable"
+            },
+            "headers": {
+              "Retry-After": "{any}"
+            },
+            "schema": "OAuthErrorAnswer",
+            "status": 429
+          },
+          "json": {
+            "redirect_uris": [
+              "http://127.0.0.1:53682/callback"
+            ]
+          },
+          "method": "POST",
+          "path_key": "register",
+          "request_schema": "RegistrationRequest"
+        },
+        {
+          "do": "clock_advance",
+          "seconds": 3601
+        },
+        {
+          "do": "use",
+          "macro": "register_client"
+        },
+        {
+          "do": "repeat",
+          "step": {
+            "do": "http",
+            "expect": {
+              "approvals_filed": 1,
+              "schema": "AuthorizePendingAnswer",
+              "status": 202
+            },
+            "headers": {
+              "Accept": "application/json"
+            },
+            "method": "GET",
+            "path_key": "authorize",
+            "query": {
+              "client_id": "{client_id}",
+              "code_challenge": "{challenge}",
+              "code_challenge_method": "S256",
+              "redirect_uri": "{redirect_uri}",
+              "response_type": "code",
+              "state": "s-123"
+            },
+            "request_schema": "AuthorizationRequest"
+          },
+          "times": "$const:rate_limits.pending_approvals_per_source"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "approvals_filed": 0,
+            "redirect": {
+              "fields": {
+                "error": "temporarily_unavailable",
+                "iss": "{issuer}",
+                "state": "s-123"
+              },
+              "schema": "AuthorizationRedirectError",
+              "to": "{redirect_uri}"
+            },
+            "status": 302
+          },
+          "headers": {
+            "Accept": "application/json"
+          },
+          "method": "GET",
+          "path_key": "authorize",
+          "query": {
+            "client_id": "{client_id}",
+            "code_challenge": "{challenge}",
+            "code_challenge_method": "S256",
+            "redirect_uri": "{redirect_uri}",
+            "response_type": "code",
+            "state": "s-123"
+          },
+          "request_schema": "AuthorizationRequest"
+        }
+      ],
+      "title": "Registration and filing are limited per source"
+    },
+    {
+      "id": "token-endpoint-refusals",
+      "requirements": [
+        "FR-10"
+      ],
+      "steps": [
+        {
+          "do": "use",
+          "macro": "connect"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "error": "invalid_client"
+            },
+            "schema": "OAuthErrorAnswer",
+            "status": 401
+          },
+          "form": {
+            "client_id": "{prefix}_cl_AAAAAAAAAAAAAAAAAAAAAA",
+            "code": "{code}",
+            "code_verifier": "{verifier}",
+            "grant_type": "authorization_code",
+            "redirect_uri": "{redirect_uri}"
+          },
+          "method": "POST",
+          "path_key": "token",
+          "request_schema": "TokenRequestAuthorizationCode"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "error": "unsupported_grant_type"
+            },
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "form": {
+            "client_id": "{client_id}",
+            "grant_type": "password"
+          },
+          "method": "POST",
+          "path_key": "token",
+          "request_schema": "TokenRequestRefresh"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "error": "invalid_request"
+            },
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "form": {
+            "client_id": "{client_id}",
+            "code_verifier": "{verifier}",
+            "grant_type": "authorization_code",
+            "redirect_uri": "{redirect_uri}"
+          },
+          "method": "POST",
+          "path_key": "token",
+          "request_schema": "TokenRequestAuthorizationCode"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "fields": {
+              "error": "invalid_request"
+            },
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "json": {
+            "client_id": "{client_id}",
+            "code": "{code}",
+            "grant_type": "authorization_code"
+          },
+          "method": "POST",
+          "note": "a JSON body is not form-urlencoded",
+          "path_key": "token",
+          "request_schema": "TokenRequestAuthorizationCode"
+        }
+      ],
+      "title": "Unknown clients, other grants and malformed bodies"
+    },
+    {
+      "id": "unused-registration-pruned",
+      "note": "run_pruning drives the app's real pruning entry point and asserts its payload and count, not only that it ran.",
+      "requirements": [
+        "FR-5"
+      ],
+      "steps": [
+        {
+          "do": "use",
+          "macro": "register_client"
+        },
+        {
+          "do": "save",
+          "values": {
+            "unused": "{client_id}"
+          }
+        },
+        {
+          "do": "use",
+          "macro": "connect"
+        },
+        {
+          "do": "clock_advance",
+          "seconds": "$const:lifetimes.unused_registration_prune_seconds+1"
+        },
+        {
+          "do": "run_pruning",
+          "expect": {
+            "pruned_clients": [
+              "{unused}"
+            ]
+          }
+        },
+        {
+          "do": "http",
+          "expect": {
+            "approvals_filed": 0,
+            "fields": {
+              "error": "invalid_request"
+            },
+            "redirect": null,
+            "schema": "OAuthErrorAnswer",
+            "status": 400
+          },
+          "headers": {
+            "Accept": "application/json"
+          },
+          "method": "GET",
+          "path_key": "authorize",
+          "query": {
+            "client_id": "{unused}",
+            "code_challenge": "{challenge}",
+            "code_challenge_method": "S256",
+            "redirect_uri": "{redirect_uri}",
+            "response_type": "code",
+            "state": "s-123"
+          },
+          "request_schema": "AuthorizationRequest"
+        }
+      ],
+      "title": "A registration never authorized is pruned after 24 hours; an approved one stays"
+    }
+  ],
+  "content_sha256": "7af23c078ec3bffcd43d7ff23f80a3ae945606d9b787ecaadcc450c0f7b296a5",
+  "contract": {
+    "$id": "https://hitsai.net/schemas/mistudio-mcp-client-approval-v1.json",
+    "content_sha256": "a0c044f99f36bb035d1dd977e63eb2a4802fb071f04d7e1ff5e3a2fe2339b97f",
+    "kind": "mistudio.mcp-client-approval/v1"
+  },
+  "description": "Language-neutral cases each app runs against its own implementation (BR-14). Each case is steps and expected answers, not code: an app's harness maps each step kind onto its real routes and stores. Every field a case names is defined by the contract (`contract.content_sha256` pins which), and the suite self-test (specs/ENH-015-mcp-client-approval/contract/test_contract.py) refuses a case that names anything else. Same committed form and digest rule as the contract.",
+  "expect_keys": {
+    "action": "registry_check: what is counted.",
+    "approval_status": "The approval's status after the step.",
+    "approvals_filed": "How many client-connection approvals the step filed (0 or 1).",
+    "body_excludes": "Strings the raw body must not contain.",
+    "clients_registered": "How many clients the step registered.",
+    "equals": "compute_s256: the expected value.",
+    "fields": "Field values the body must have; every key is a property of `schema`.",
+    "headers": "Response header values; {any} means present with any value.",
+    "json_path_contains": "Dotted path to an array → an object whose fields one element must have.",
+    "json_path_fields": "Dotted path → value.",
+    "json_path_schema": "Dotted path into the body → $defs name.",
+    "not_null": "Properties of `schema` that must not be null.",
+    "plaintext_absent": "store_check: values that must appear nowhere.",
+    "pruned_clients": "run_pruning: exactly these client ids were deleted (payload and count).",
+    "redirect": "null: the answer is not a redirect. Otherwise `to` (the redirect_uri, compared without its query), `schema` (a $defs name for the query) and `fields`.",
+    "refused": "The route refused the request (decision, list, revoke, issue).",
+    "row_for": "The client_id whose Connected clients row is checked.",
+    "schema": "A $defs name the body validates against.",
+    "seconds_between": "`from` and `to` are properties of `schema`; to − from equals `equals` seconds.",
+    "status": "HTTP status (or the decision route's status).",
+    "tools_touching_action": "registry_check: the count of live tools that touch `action`.",
+    "www_authenticate": "A key of contract.www_authenticate; the header must equal that template exactly."
+  },
+  "kind": "mistudio.mcp-client-approval-cases/v1",
+  "macros": {
+    "approve_and_get_code": {
+      "params": {},
+      "steps": [
+        {
+          "approval": "{approval_id}",
+          "as": "operator",
+          "decision": "approve",
+          "do": "operator_decide",
+          "expect": {
+            "approval_status": "approved",
+            "refused": false
+          }
+        },
+        {
+          "do": "http",
+          "expect": {
+            "redirect": {
+              "fields": {
+                "iss": "{issuer}",
+                "state": "s-123"
+              },
+              "schema": "AuthorizationRedirectSuccess",
+              "to": "{redirect_uri}"
+            },
+            "status": 302
+          },
+          "method": "GET",
+          "path_key": "authorize_continue",
+          "query": {
+            "handle": "{handle}"
+          },
+          "request_schema": "AuthorizeHandleQuery",
+          "save": {
+            "code": "redirect.code"
+          }
+        }
+      ]
+    },
+    "connect": {
+      "params": {
+        "client_name": "Conformance client",
+        "redirect_uri": "http://127.0.0.1:53682/callback"
+      },
+      "steps": [
+        {
+          "do": "use",
+          "macro": "register_client",
+          "with": {
+            "client_name": "{client_name}",
+            "redirect_uri": "{redirect_uri}"
+          }
+        },
+        {
+          "do": "use",
+          "macro": "file_request"
+        },
+        {
+          "do": "use",
+          "macro": "approve_and_get_code"
+        },
+        {
+          "do": "http",
+          "expect": {
+            "headers": {
+              "Cache-Control": "no-store"
+            },
+            "schema": "TokenAnswer",
+            "status": 200
+          },
+          "form": {
+            "client_id": "{client_id}",
+            "code": "{code}",
+            "code_verifier": "{verifier}",
+            "grant_type": "authorization_code",
+            "redirect_uri": "{redirect_uri}"
+          },
+          "method": "POST",
+          "path_key": "token",
+          "request_schema": "TokenRequestAuthorizationCode",
+          "save": {
+            "access_token": "body.access_token",
+            "refresh_token": "body.refresh_token"
+          }
+        }
+      ]
+    },
+    "file_request": {
+      "params": {},
+      "steps": [
+        {
+          "do": "http",
+          "expect": {
+            "approvals_filed": 1,
+            "fields": {
+              "status": "pending"
+            },
+            "schema": "AuthorizePendingAnswer",
+            "status": 202
+          },
+          "headers": {
+            "Accept": "application/json"
+          },
+          "method": "GET",
+          "path_key": "authorize",
+          "query": {
+            "client_id": "{client_id}",
+            "code_challenge": "{challenge}",
+            "code_challenge_method": "S256",
+            "redirect_uri": "{redirect_uri}",
+            "response_type": "code",
+            "state": "s-123"
+          },
+          "request_schema": "AuthorizationRequest",
+          "save": {
+            "approval_id": "body.approval_id",
+            "handle": "body.handle"
+          }
+        }
+      ]
+    },
+    "register_client": {
+      "params": {
+        "client_name": "Conformance client",
+        "redirect_uri": "http://127.0.0.1:53682/callback"
+      },
+      "steps": [
+        {
+          "do": "http",
+          "expect": {
+            "schema": "RegistrationAnswer",
+            "status": 201
+          },
+          "json": {
+            "client_name": "{client_name}",
+            "grant_types": [
+              "authorization_code",
+              "refresh_token"
+            ],
+            "redirect_uris": [
+              "{redirect_uri}"
+            ],
+            "response_types": [
+              "code"
+            ],
+            "token_endpoint_auth_method": "none"
+          },
+          "method": "POST",
+          "path_key": "register",
+          "request_schema": "RegistrationRequest",
+          "save": {
+            "client_id": "body.client_id"
+          }
+        }
+      ]
+    }
+  },
+  "placeholders": {
+    "{agent_header}": "contract.apps[app].agent_header",
+    "{any}": "Matches any value.",
+    "{app_id}": "The app under test (a key of contract.apps).",
+    "{challenge}": "Starts as $const:pkce.rfc7636_appendix_b.code_challenge.",
+    "{client_name}": "Set by register_client's `client_name` param.",
+    "{issuer}": "{origin}",
+    "{legacy_token}": "The app's configured static MCP token (harness value, never a real one).",
+    "{origin}": "The OAuth origin under test (contract.origins).",
+    "{other_app_prefix}": "Another app's token_prefix.",
+    "{other_origin}": "A second OAuth origin of the same app in the harness's origin table.",
+    "{other_resource}": "{other_origin}/mcp",
+    "{prefix}": "contract.apps[app].token_prefix",
+    "{prm_url}": "{origin}/.well-known/oauth-protected-resource/mcp",
+    "{random43}": "43 fresh random base64url characters per use.",
+    "{redirect_uri}": "Set by register_client's `redirect_uri` param.",
+    "{resource}": "{origin}/mcp",
+    "{unmapped_origin}": "A Host the origin table does not map (for example the shared UI host).",
+    "{user_agent}": "The User-Agent the harness sends on every browser-side request.",
+    "{verifier}": "Starts as $const:pkce.rfc7636_appendix_b.code_verifier."
+  },
+  "revision": 1,
+  "step_kinds": {
+    "approval_read": {
+      "keys": [
+        "do",
+        "approval",
+        "expect"
+      ],
+      "meaning": "Read the approval as the Approvals page does."
+    },
+    "assert_different": {
+      "keys": [
+        "do",
+        "values"
+      ],
+      "meaning": "The resolved values are pairwise different."
+    },
+    "clock_advance": {
+      "keys": [
+        "do",
+        "seconds"
+      ],
+      "meaning": "Advance the app's clock (the harness controls time)."
+    },
+    "compute_s256": {
+      "keys": [
+        "do",
+        "verifier",
+        "expect",
+        "save_as"
+      ],
+      "meaning": "BASE64URL(SHA256(ASCII(verifier))) without padding, computed by the harness."
+    },
+    "connected_clients_read": {
+      "keys": [
+        "do",
+        "as",
+        "expect"
+      ],
+      "meaning": "Read the Connected clients list through its real route; `row_for` picks a row."
+    },
+    "http": {
+      "keys": [
+        "do",
+        "method",
+        "path_key",
+        "origin",
+        "request_schema",
+        "query",
+        "form",
+        "json",
+        "headers",
+        "expect",
+        "save",
+        "note"
+      ],
+      "meaning": "One HTTP request to {origin} + constants.paths[path_key] (served by constants.served_by[path_key]). `request_schema` names the $defs shape whose fields the query, form or json use."
+    },
+    "mcp_call": {
+      "keys": [
+        "do",
+        "authorization",
+        "origin",
+        "headers",
+        "expect",
+        "note"
+      ],
+      "meaning": "POST {origin}/mcp with a JSON-RPC tools/list request and the given Authorization header value (null: no header). 200 means the MCP server served it."
+    },
+    "operator_decide": {
+      "keys": [
+        "do",
+        "decision",
+        "as",
+        "approval",
+        "expect"
+      ],
+      "meaning": "Decide the approval through the app's real decision route; as: operator (the UI's request) or agent (the same request carrying apps[app].agent_header)."
+    },
+    "operator_issue_key": {
+      "keys": [
+        "do",
+        "client_name",
+        "as",
+        "expect",
+        "save"
+      ],
+      "meaning": "Issue a per-client key."
+    },
+    "operator_revoke": {
+      "keys": [
+        "do",
+        "client",
+        "as",
+        "expect"
+      ],
+      "meaning": "Revoke on a Connected clients row."
+    },
+    "registry_check": {
+      "keys": [
+        "do",
+        "expect"
+      ],
+      "meaning": "Read the LIVE MCP tool registry (not a module import): no tool may list, decide, revoke or issue for the named action."
+    },
+    "repeat": {
+      "keys": [
+        "do",
+        "times",
+        "step"
+      ],
+      "meaning": "Run `step` this many times."
+    },
+    "run_pruning": {
+      "keys": [
+        "do",
+        "expect"
+      ],
+      "meaning": "Run the app's real pruning entry point once."
+    },
+    "save": {
+      "keys": [
+        "do",
+        "values"
+      ],
+      "meaning": "Set placeholders from literals or other placeholders."
+    },
+    "store_check": {
+      "keys": [
+        "do",
+        "expect"
+      ],
+      "meaning": "Search every table, approval record, health answer and log line the app wrote, for each value and its base64, base64url and percent encodings."
+    },
+    "use": {
+      "keys": [
+        "do",
+        "macro",
+        "with"
+      ],
+      "meaning": "Run a macro; `with` sets its params as placeholders."
+    }
+  },
+  "title": "miStudio MCP client approval: conformance cases"
+}

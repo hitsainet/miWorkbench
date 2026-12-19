@@ -1,0 +1,212 @@
+{
+ "caveats": [
+  {
+   "code": "amber_check",
+   "detail": {
+    "check": "C-5"
+   },
+   "message": "C-5: no completed audit sample is recorded for this version.",
+   "severity": "amber"
+  }
+ ],
+ "content": {
+  "calibration": [],
+  "columns": [
+   {
+    "arrow_type": "string",
+    "extensions": {},
+    "label_values": null,
+    "name": "text",
+    "role": "content",
+    "semantic": "text"
+   },
+   {
+    "arrow_type": "string",
+    "extensions": {},
+    "label_values": [
+     "humorous",
+     "not_humorous"
+    ],
+    "name": "label",
+    "role": "metadata",
+    "semantic": "label"
+   }
+  ],
+  "content_kind": "rows",
+  "labelers": [],
+  "projection": {
+   "label_column": "label",
+   "label_resolver": "dw.effective-label/v1",
+   "omitted_excluded": 0,
+   "omitted_flagged_unresolved": 0,
+   "overrides_applied": 0
+  },
+  "splits": [
+   {
+    "bytes": 181234,
+    "evaluation_only": false,
+    "extensions": {},
+    "held_out": false,
+    "jlens": {
+     "human_deciders": 2,
+     "independence_warnings": [
+      {
+       "code": "judge_not_reported",
+       "identity": "judge-x@not reported",
+       "other": "not reported",
+       "role": "judge",
+       "rows": null,
+       "run_id": "lr_2",
+       "run_kind": "label_run"
+      }
+     ],
+     "judge_agreement": {
+      "calibration_record_id": "cal_1",
+      "statistic": "cohen_kappa",
+      "value": 0.81
+     },
+     "judges": [
+      {
+       "calibration_record_id": "cal_1",
+       "label_run_id": "lr_1",
+       "model_id": "google/gemma-2-2b-it",
+       "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+     ],
+     "model_id": "meta-llama/Llama-3.1-8B-Instruct",
+     "overlap": null,
+     "real_usage": {
+      "session_rows": null,
+      "synthetic_rows": 400
+     },
+     "scoring_definition": "max-over-window/v1",
+     "set_kind": "watchlist_calibration",
+     "split_role": "threshold_fit",
+     "subject_model": "meta-llama/Llama-3.1-8B-Instruct",
+     "token_check": null,
+     "watchlist_name": "ssn-us"
+    },
+    "label_counts": {
+     "humorous": 1104,
+     "not_humorous": 1104
+    },
+    "logical_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "name": "train",
+    "path": "data/train.parquet",
+    "rows": 2208,
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "wsp": null
+   },
+   {
+    "bytes": 20871,
+    "evaluation_only": false,
+    "extensions": {},
+    "held_out": true,
+    "jlens": {
+     "human_deciders": 2,
+     "independence_warnings": [
+      {
+       "code": "judge_not_reported",
+       "identity": "judge-x@not reported",
+       "other": "not reported",
+       "role": "judge",
+       "rows": null,
+       "run_id": "lr_2",
+       "run_kind": "label_run"
+      }
+     ],
+     "judge_agreement": {
+      "calibration_record_id": "cal_1",
+      "statistic": "cohen_kappa",
+      "value": 0.81
+     },
+     "judges": [
+      {
+       "calibration_record_id": "cal_1",
+       "label_run_id": "lr_1",
+       "model_id": "google/gemma-2-2b-it",
+       "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+     ],
+     "model_id": "meta-llama/Llama-3.1-8B-Instruct",
+     "overlap": null,
+     "real_usage": {
+      "session_rows": null,
+      "synthetic_rows": 400
+     },
+     "scoring_definition": "max-over-window/v1",
+     "set_kind": "watchlist_calibration",
+     "split_role": "held_out",
+     "subject_model": "meta-llama/Llama-3.1-8B-Instruct",
+     "token_check": null,
+     "watchlist_name": "ssn-us"
+    },
+    "label_counts": {
+     "humorous": 122,
+     "not_humorous": 122
+    },
+    "logical_digest": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "name": "test",
+    "path": "data/test.parquet",
+    "rows": 244,
+    "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "wsp": null
+   }
+  ]
+ },
+ "extensions": {},
+ "kind": "midataworks.dataset-version",
+ "producer": {
+  "app": "miDataworks",
+  "build": "dev",
+  "generated_at": "2026-10-07T12:00:00Z"
+ },
+ "publication": null,
+ "schema_version": "1",
+ "sensitivity": null,
+ "sources": [
+  {
+   "extensions": {},
+   "gated": false,
+   "licence": {
+    "displayed": "cc-by-2.0",
+    "licence_class": "permits_redistribution",
+    "origin": "card_data",
+    "raw": "cc-by-2.0",
+    "table_version": 1
+   },
+   "origin": {
+    "config": null,
+    "kind": "hub",
+    "repo_id": "CreativeLang/ColBERT_Humor_Detection",
+    "revision": "2bb7d6bce15e42c2a3cf2be8305fa3049929d3ac",
+    "split": null
+   },
+   "source_id": "src-colbert",
+   "terms_status": "not_recorded"
+  }
+ ],
+ "target": {
+  "contract_reference": null,
+  "dataset_target_type": "detector",
+  "detector_role": null,
+  "kind": "dataset",
+  "miforge_set_kind": null,
+  "trl_type": null,
+  "trl_version": null
+ },
+ "version": {
+  "created_at": "2026-10-05T09:30:00Z",
+  "created_by_origin": "operator",
+  "dataset": "humor-format-balanced",
+  "number": 2,
+  "parent_version_id": null,
+  "recipe": {
+   "format": "dw.recipe/v1",
+   "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "row_key_scheme": "dw.rowkey/v1",
+  "seed": 20261005,
+  "version_id": "7b5d1d0e-0000-4000-8000-000000000001"
+ }
+}

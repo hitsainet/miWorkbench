@@ -1,0 +1,205 @@
+/**
+ * One WSP experiment (ENH-010 044 FR-13, FTASKS 16.3, 16.4): verdict first, every head on the same rows, the use
+ * count with its sentence, miForge's state while it runs, the program digest, and the gated import with its
+ * acknowledgement for a verdict that is not `improved`.
+ *
+ * Controls (record 0xcc/reviews/train_w2_wsp_ui_2026-11-28.md):
+ *   V1  SetBlock drops a head row (render only parent and candidate)   → "shows every baseline and the use count" red
+ *   V2  WspImportDialog stops sending the acknowledgement            → "a not_significant verdict…" red
+ *   V3  acknowledgementNeeded ignores `standing`                      → "an unconfirmed improved…" red
+ */
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type { WspExperiment } from '../../../types/wsp';
+
+const wsp = vi.hoisted(() => ({
+  listCaptures: vi.fn(),
+  capturePreflight: vi.fn(),
+  startCapture: vi.fn(),
+  listBundles: vi.fn(),
+  startBundle: vi.fn(),
+  getSensitivity: vi.fn(),
+  markSensitivity: vi.fn(),
+  listExperiments: vi.fn(),
+  startExperiment: vi.fn(),
+  evaluateExperiment: vi.fn(),
+  importExperiment: vi.fn(),
+  listEditorEndpoints: vi.fn(),
+}));
+vi.mock('../../../api/wsp', () => ({ wspApi: wsp }));
+
+import { WspExperimentView } from '../WspExperimentView';
+import { WspLineage } from '../WspLineage';
+import { acknowledgementNeeded } from '../wspText';
+import { useWspStore } from '../../../stores/wspStore';
+
+const PROBE = 'pm_wsp000000001';
+const LABELS = [
+  'parent', 'candidate', 'control', 'baseline:logistic_regression', 'baseline:lda', 'baseline:diff_of_means',
+  'baseline:threshold_recut', 'baseline:affine_recalibration',
+];
+
+function verdict(value = 'improved', uses = 3) {
+  return {
+    verdict_id: 'wsv_mine', value, primary_metric: 'auroc', ci: 0.95, reasons: [], evaluated_at: '2026-11-28T11:00:00Z',
+    per_set: [{
+      name: 'eval-a', role: 'eval', primary: true, value, rows: 100, positives: 40, negatives: 60,
+      excluded_truncated: 2, heldout_uses: uses,
+      heads: LABELS.map((label, i) => ({ label, auroc: 0.9 + i / 1000, recall_at_bar: 0.8, false_alarms_at_bar: 3, false_alarm_rate: 0.05, identical_to_parent: label === 'baseline:threshold_recut' ? true : undefined })),
+      deltas: [{ against: 'parent', metric: 'auroc', estimate: 0.012, lower: 0.004, upper: 0.02, worse_if: 'lower' }],
+    }],
+  };
+}
+
+function experiment(over: Partial<WspExperiment> = {}): WspExperiment {
+  return {
+    id: 'wsx_1', probe_id: PROBE, bundle_id: 'wsb_1', origin: 'miworkbench', kind: 'repair', mode: 'session',
+    status: 'verdicted', open: false, task: 'cut false alarms', endpoint_id: 'ep_local', primary_sets: ['eval-a'],
+    sensitivity: 'unknown', miforge_run_id: 'wsr_7', request_sha256: 'd'.repeat(64), approval: null,
+    run: { status: 'completed', stop_reason: null, outcome: 'candidate', outcome_reason: null, failure: null, usage: { requests: 3, input_tokens: 100, output_tokens: 20 }, progress: null, candidate_id: 'wspc_000000000001', started_at: null, finished_at: null },
+    verdict: verdict() as never, verdict_id: 'wsv_mine', standing: 'improved',
+    heldout_uses: [{ name: 'eval-a', role: 'eval', primary: true, miforge_uses: 3, our_score_calls: 3, disagrees: false }],
+    program_sha256: null, reruns: [], evaluation_task_id: 'celery-e', jobs: { evaluation: null, import: null },
+    imported_probe_id: null, import_acknowledgement: null, error: null, last_synced_at: null, created_at: null,
+    ...over,
+  };
+}
+
+beforeEach(() => {
+  Object.values(wsp).forEach((fn) => fn.mockReset());
+  useWspStore.setState({ probeId: PROBE, busy: false, refusal: null });
+  wsp.listCaptures.mockResolvedValue({ probe_id: PROBE, captures: [] });
+  wsp.listBundles.mockResolvedValue({ probe_id: PROBE, bundles: [] });
+  wsp.listExperiments.mockResolvedValue({ probe_id: PROBE, experiments: [], miforge: { reachable: true, reason: null } });
+  wsp.importExperiment.mockResolvedValue({ experiment_id: 'wsx_1', task_id: 't', status: 'importing' });
+});
+
+const view = (x: WspExperiment) => render(<ul><WspExperimentView probeId={PROBE} experiment={x} jobs={[]} /></ul>);
+
+describe('the verdict', () => {
+  it('shows every baseline and the use count', () => {
+    view(experiment());
+    const card = screen.getByTestId('wsp-experiment');
+    // The verdict is the FIRST thing in the card.
+    expect(card.firstElementChild).toBe(screen.getByTestId('wsp-verdict'));
+    expect(screen.getByTestId('wsp-verdict')).toHaveTextContent('Verdict: improved');
+    expect(screen.getAllByTestId('wsp-head').map((h) => h.getAttribute('data-label'))).toEqual(LABELS);
+    expect(screen.getByTestId('wsp-use-count')).toHaveTextContent(
+      'Used 3 times. This set has been used for 3 verdicts; each use makes the next one more optimistic.');
+    expect(screen.getByTestId('wsp-deltas')).toHaveTextContent('candidate vs parent, auroc: +0.0120 [0.0040, 0.0200]');
+    expect(screen.queryByTestId('wsp-use-count-disagrees')).toBeNull();
+  });
+
+  it('only improved is green; not significant is neutral; an unconfirmed improved says so', () => {
+    const { unmount } = view(experiment());
+    expect(screen.getByTestId('wsp-verdict').className).toContain('emerald');
+    unmount();
+    const second = view(experiment({ verdict: verdict('not_significant') as never, standing: 'not_significant' }));
+    expect(screen.getByTestId('wsp-verdict').className).not.toContain('emerald');
+    expect(screen.getByTestId('wsp-verdict')).toHaveTextContent('Verdict: not significant');
+    second.unmount();
+    view(experiment({ standing: 'improved_unconfirmed' }));
+    expect(screen.getByTestId('wsp-verdict')).toHaveTextContent('Verdict: improved, unconfirmed');
+    expect(screen.getByTestId('wsp-verdict').className).not.toContain('emerald');
+  });
+
+  it('flags a use count of ours above miForge\'s', () => {
+    view(experiment({ heldout_uses: [{ name: 'eval-a', role: 'eval', primary: true, miforge_uses: 3, our_score_calls: 5, disagrees: true }] }));
+    expect(screen.getByTestId('wsp-use-count-disagrees')).toHaveTextContent('recorded 5 score calls');
+  });
+});
+
+describe('while miForge has it', () => {
+  it('waiting for the operator in miForge, then the run\'s live reading', () => {
+    const { unmount } = view(experiment({ status: 'pending_approval', open: true, verdict: null, approval: { approval_id: 'ap_1', action: 'wsp_session', decide_in: 'miforge' } }));
+    expect(screen.getByTestId('wsp-experiment-approval')).toHaveTextContent("Decide it in miForge's Approvals view: approval ap_1 (wsp_session)");
+    unmount();
+    view(experiment({
+      status: 'running', open: true, verdict: null,
+      run: { ...experiment().run!, status: 'running', progress: { calls: 12, tokens: 34000, elapsed_s: 600, queue_position: null, budgets: [{ name: 'forward_passes', fraction: 0.4 }] } },
+    }));
+    expect(screen.getByTestId('wsp-experiment-status')).toHaveTextContent('running in miForge (miForge: running)');
+    expect(screen.getByTestId('wsp-experiment-progress')).toHaveTextContent('12 editor calls · 34,000 tokens · 10 min');
+    expect(screen.getByTestId('wsp-experiment-progress')).toHaveTextContent('forward_passes 40%');
+  });
+
+  it('a program-mode run shows its digest and re-runs', () => {
+    view(experiment({ mode: 'program', program_sha256: 'a'.repeat(64), reruns: ['wsr_8', 'wsr_9'] }));
+    expect(screen.getByTestId('wsp-program')).toHaveTextContent(`Program sha256 ${'a'.repeat(16)}… · re-runs: wsr_8, wsr_9`);
+  });
+
+  it('shows the evaluation and the import by their job state, failed with why', () => {
+    view(experiment({ jobs: { evaluation: { task_id: 'celery-e', task_queue_id: 'tq_e', status: 'completed', progress: 100, error_message: null, entity_id: PROBE }, import: { task_id: 'celery-i', task_queue_id: 'tq_i', status: 'failed', progress: null, error_message: 'refused persistence_mismatch: scores differ', entity_id: PROBE } } }));
+    const states = screen.getAllByTestId('wsp-experiment-job');
+    expect(states.map((s) => s.textContent)).toEqual(['Evaluation: done', 'Import: failed — refused persistence_mismatch: scores differ']);
+  });
+
+  it('asks for the evaluation of a waiting candidate once', async () => {
+    wsp.evaluateExperiment.mockResolvedValue({});
+    view(experiment({ status: 'awaiting_evaluation', verdict: null, origin: 'miforge' }));
+    fireEvent.click(screen.getByTestId('wsp-experiment-evaluate'));
+    await waitFor(() => expect(wsp.evaluateExperiment).toHaveBeenCalledTimes(1));
+    expect(wsp.evaluateExperiment).toHaveBeenCalledWith('wsx_1');
+  });
+});
+
+describe('the import', () => {
+  it('an improved verdict imports once with no acknowledgement', async () => {
+    view(experiment());
+    fireEvent.click(screen.getByTestId('wsp-experiment-import'));
+    expect(screen.queryByTestId('probe-acknowledge-dialog')).toBeNull();
+    fireEvent.click(screen.getByTestId('wsp-import-go'));
+    await waitFor(() => expect(wsp.importExperiment).toHaveBeenCalledTimes(1));
+    expect(wsp.importExperiment).toHaveBeenCalledWith('wsx_1', undefined);
+  });
+
+  it('a not_significant verdict asks the acknowledgement, and sends it once naming the verdict', async () => {
+    view(experiment({ verdict: verdict('not_significant') as never, standing: 'not_significant' }));
+    fireEvent.click(screen.getByTestId('wsp-experiment-import'));
+    const dialog = screen.getByTestId('probe-acknowledge-dialog');
+    expect(dialog).toHaveTextContent('Import a candidate whose verdict is not significant');
+    expect(within(dialog).getByTestId('probe-acknowledge-confirm')).toBeDisabled();
+    fireEvent.change(within(dialog).getByTestId('probe-acknowledge-reason'), { target: { value: 'a starting point for another repair' } });
+    fireEvent.click(within(dialog).getByTestId('probe-acknowledge-confirm'));
+    await waitFor(() => expect(wsp.importExperiment).toHaveBeenCalledTimes(1));
+    expect(wsp.importExperiment).toHaveBeenCalledWith('wsx_1', { verdict: 'not_significant', reason: 'a starting point for another repair' });
+  });
+
+  it('an unconfirmed improved needs the acknowledgement naming improved_unconfirmed', () => {
+    expect(acknowledgementNeeded(experiment())).toBeNull();
+    expect(acknowledgementNeeded(experiment({ standing: 'improved_unconfirmed' }))).toBe('improved_unconfirmed');
+    expect(acknowledgementNeeded(experiment({ verdict: verdict('regressed') as never }))).toBe('regressed');
+  });
+
+  it('an imported experiment opens its new probe', () => {
+    const open = vi.fn();
+    render(<ul><WspExperimentView probeId={PROBE} experiment={experiment({ status: 'imported', imported_probe_id: 'pm_new' })} jobs={[]} onOpenProbe={open} /></ul>);
+    expect(screen.queryByTestId('wsp-experiment-import')).toBeNull();
+    fireEvent.click(screen.getByTestId('wsp-experiment-imported'));
+    expect(open).toHaveBeenCalledWith('pm_new');
+  });
+});
+
+describe('a derived probe\'s lineage', () => {
+  it('names its parent, the patch, the provider and the verdict', () => {
+    const open = vi.fn();
+    render(
+      <WspLineage
+        derivedFrom={{ parent_probe_id: 'pm_parent', parent_detector_digest: null, patch_sha256: 'b'.repeat(64), provider: 'miwsp_engine', provider_version: '0.3.0', verdict: { value: 'improved', run_sha256: 'c'.repeat(64) }, miforge_run_id: 'wsr_7', candidate_id: 'wspc_000000000001' }}
+        experimentId="wsx_1"
+        onOpenProbe={open}
+      />,
+    );
+    const block = screen.getByTestId('wsp-lineage');
+    expect(block).toHaveTextContent('From probe pm_parent by miwsp_engine 0.3.0; verdict improved');
+    expect(block).toHaveTextContent(`patch sha256 ${'b'.repeat(16)}… · miForge run wsr_7 · candidate wspc_000000000001 · experiment wsx_1`);
+    fireEvent.click(screen.getByTestId('wsp-lineage-parent'));
+    expect(open).toHaveBeenCalledWith('pm_parent');
+  });
+
+  it('a trained probe shows none', () => {
+    const { container } = render(<WspLineage derivedFrom={null} />);
+    expect(container).toBeEmptyDOMElement();
+  });
+});
