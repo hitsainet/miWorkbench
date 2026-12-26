@@ -1,0 +1,88 @@
+{
+ "GET /api/health": {
+  "legacy_names_meta.unobserved_hosts": "never: every HostAlias row in core/legacy_names.HOSTS is observed=True; the list is a fixed property of that table, not of the deployment"
+ },
+ "GET /api/v1/environment": {
+  "settings.CELERY_CONCURRENCY.processes": "never: GET /environment sets `processes` only on runtime-writable rows (config.RUNTIME_KEYS spec.processes); this restart/external/read-only setting's row is built without it",
+  "settings.CELERY_MAX_TASKS.processes": "never: GET /environment sets `processes` only on runtime-writable rows (config.RUNTIME_KEYS spec.processes); this restart/external/read-only setting's row is built without it",
+  "settings.MCP_STEERING_MAX_CONCURRENT.processes": "never: GET /environment sets `processes` only on runtime-writable rows (config.RUNTIME_KEYS spec.processes); this restart/external/read-only setting's row is built without it",
+  "settings.MCP_STEERING_MAX_NEW_TOKENS.processes": "never: GET /environment sets `processes` only on runtime-writable rows (config.RUNTIME_KEYS spec.processes); this restart/external/read-only setting's row is built without it",
+  "settings.MCP_TOOL_CATEGORIES.processes": "never: GET /environment sets `processes` only on runtime-writable rows (config.RUNTIME_KEYS spec.processes); this restart/external/read-only setting's row is built without it",
+  "settings.MIDATAWORKS_API_URL.processes": "never: GET /environment sets `processes` only on runtime-writable rows (config.RUNTIME_KEYS spec.processes); this restart/external/read-only setting's row is built without it",
+  "settings.MISERVER_API_URL.processes": "never: GET /environment sets `processes` only on runtime-writable rows (config.RUNTIME_KEYS spec.processes); this restart/external/read-only setting's row is built without it",
+  "settings.bypass_settings_pin.processes": "never: GET /environment sets `processes` only on runtime-writable rows (config.RUNTIME_KEYS spec.processes); this restart/external/read-only setting's row is built without it",
+  "settings.code_rule_runner_url.processes": "never: GET /environment sets `processes` only on runtime-writable rows (config.RUNTIME_KEYS spec.processes); this restart/external/read-only setting's row is built without it",
+  "settings.environment.processes": "never: GET /environment sets `processes` only on runtime-writable rows (config.RUNTIME_KEYS spec.processes); this restart/external/read-only setting's row is built without it",
+  "settings.gpu_worker_mode.processes": "never: GET /environment sets `processes` only on runtime-writable rows (config.RUNTIME_KEYS spec.processes); this restart/external/read-only setting's row is built without it",
+  "settings.hf_token.processes": "never: GET /environment sets `processes` only on runtime-writable rows (config.RUNTIME_KEYS spec.processes); this restart/external/read-only setting's row is built without it",
+  "settings.internal_api_url.processes": "never: GET /environment sets `processes` only on runtime-writable rows (config.RUNTIME_KEYS spec.processes); this restart/external/read-only setting's row is built without it",
+  "settings.judge_prompt_seed_dir.processes": "never: GET /environment sets `processes` only on runtime-writable rows (config.RUNTIME_KEYS spec.processes); this restart/external/read-only setting's row is built without it",
+  "settings.log_format.processes": "never: GET /environment sets `processes` only on runtime-writable rows (config.RUNTIME_KEYS spec.processes); this restart/external/read-only setting's row is built without it",
+  "settings.midataworks_api_url.processes": "never: GET /environment sets `processes` only on runtime-writable rows (config.RUNTIME_KEYS spec.processes); this restart/external/read-only setting's row is built without it",
+  "settings.miforge_api_url.processes": "never: GET /environment sets `processes` only on runtime-writable rows (config.RUNTIME_KEYS spec.processes); this restart/external/read-only setting's row is built without it",
+  "settings.miserver_api_url.processes": "never: GET /environment sets `processes` only on runtime-writable rows (config.RUNTIME_KEYS spec.processes); this restart/external/read-only setting's row is built without it",
+  "settings.openai_api_key.processes": "never: GET /environment sets `processes` only on runtime-writable rows (config.RUNTIME_KEYS spec.processes); this restart/external/read-only setting's row is built without it",
+  "settings.steering_v2_export_enabled.processes": "never: GET /environment sets `processes` only on runtime-writable rows (config.RUNTIME_KEYS spec.processes); this restart/external/read-only setting's row is built without it",
+  "settings.websocket_ping_interval.processes": "never: GET /environment sets `processes` only on runtime-writable rows (config.RUNTIME_KEYS spec.processes); this restart/external/read-only setting's row is built without it",
+  "settings.websocket_ping_timeout.processes": "never: GET /environment sets `processes` only on runtime-writable rows (config.RUNTIME_KEYS spec.processes); this restart/external/read-only setting's row is built without it",
+  "settings.wsp_relative_tolerance_enabled.processes": "never: GET /environment sets `processes` only on runtime-writable rows (config.RUNTIME_KEYS spec.processes); this restart/external/read-only setting's row is built without it"
+ },
+ "GET /api/v1/jlens/annotations": {
+  "annotations[].gate.warnings": "never: a governed use (BR-104) of a lens with no recorded weights identity is refused jlens_ungated, because a gate cannot be bound without the identity (bind_gate / require_identity); identity_unrecorded is the only value this list carries. OPEN: an operator override standing on such a lens file would pass the use with the warning; no world seeds that yet (the row is written by the governed annotate use)"
+ },
+ "GET /api/v1/jlens/handoffs/{handoff_id}": {
+  "document.gate.warnings": "never: an export (EXPORT_MISERVER) refuses a lens whose identity is unrecorded (jlens_gate.evaluate -> require_identity), and identity_unrecorded is the only value a gate block's warnings carries",
+  "document.profiles[].gate.warnings": "never: an export (EXPORT_MISERVER) refuses a lens whose identity is unrecorded (jlens_gate.evaluate -> require_identity), and identity_unrecorded is the only value a gate block's warnings carries",
+  "gate.warnings": "never: an export (EXPORT_MISERVER) refuses a lens whose identity is unrecorded (jlens_gate.evaluate -> require_identity), and identity_unrecorded is the only value a gate block's warnings carries",
+  "violations": "never in current code: hb.write runs hb.check, which refuses a document that breaks a rule, so a stored handoff has violations only after the contract's rules change under it"
+ },
+ "GET /api/v1/operations/gpu-status": {
+  "cards[].informational": "never here: read_contexts keeps only worker-context records whose Celery node answers a live control ping, and the test host runs no Celery worker"
+ },
+ "PATCH /api/v1/probe-monitors/probes/{probe_id}/behaviour": {
+  "rung.judge_sets_completed": "OPEN, fillable: needs a judge run that completed a set, i.e. a judge LLM answering; the covered-route environment blocks the network and the judge task's internals would have to be stubbed"
+ },
+ "POST /api/v1/datasets/download": {
+  "tokenizations": "never: the route answers with the dataset row it just queued (202); a dataset whose download has not run has no tokenization"
+ },
+ "POST /api/v1/jlens/annotate": {
+  "gate.warnings": "never: a governed use (BR-104) of a lens with no recorded weights identity is refused jlens_ungated, because a gate cannot be bound without the identity (bind_gate / require_identity); identity_unrecorded is the only value this list carries. OPEN: an operator override standing on such a lens file would pass the use with the warning; no world seeds that yet"
+ },
+ "POST /api/v1/jlens/fit": {
+  "groups": "OPEN, fillable: groups are dispatched only when the fit plan says the model does not fit one card (plan.mode == groups); the world's tiny model always fits, and a world needs a model row whose recorded dimensions exceed a card"
+ },
+ "POST /api/v1/jlens/overrides": {
+  "gate.warnings": "never: a governed use (BR-104) of a lens with no recorded weights identity is refused jlens_ungated, because a gate cannot be bound without the identity (bind_gate / require_identity); identity_unrecorded is the only value this list carries. OPEN: an operator override standing on such a lens file would pass the use with the warning; no world seeds that yet"
+ },
+ "POST /api/v1/jlens/swap-demos": {
+  "runs": "never: the route answers the demo it just created, and a new demo has no runs until POST /swap-demos/{id}/runs (whose read GET /swap-demos fills them)"
+ },
+ "POST /api/v1/jlens/swap-demos/{demo_id}/runs": {
+  "gate.warnings": "never: a governed use (BR-104) of a lens with no recorded weights identity is refused jlens_ungated, because a gate cannot be bound without the identity (bind_gate / require_identity); identity_unrecorded is the only value this list carries. OPEN: an operator override standing on such a lens file would pass the use with the warning; no world seeds that yet"
+ },
+ "POST /api/v1/jlens/watchlists": {
+  "document.templates": "never in current code: jspace_documents.watchlist_document writes name, recipe, scoring_definition and concepts only; the template-lens compute path (BR-023) never feeds a watchlist document"
+ },
+ "POST /api/v1/jlens/watchlists/{watchlist_id}/calibrate": {
+  "gate.warnings": "never: a governed use (BR-104) of a lens with no recorded weights identity is refused jlens_ungated, because a gate cannot be bound without the identity (bind_gate / require_identity); identity_unrecorded is the only value this list carries. OPEN: an operator override standing on such a lens file would pass the use with the warning; no world seeds that yet"
+ },
+ "POST /api/v1/probe-monitors/behaviours/{key}/behaviour-verdict/export": {
+  "definition.end_to_end_vectors": "never in current code: behaviour_verdict.build_definition always writes [] with end_to_end_status not_generated; nothing generates these vectors yet",
+  "definition.members[].forms": "OPEN, fillable: needs a blend report whose members answer declared sub-questions; blend_world.build makes main-question members only"
+ },
+ "POST /api/v1/probe-monitors/behaviours/{key}/success-reports": {
+  "stale.moved": "never: the POST computes the report on the current inputs (or returns the identical stored one), so its answer cannot be stale at the call; the GET world fills it",
+  "stale.next": "never: the POST computes the report on the current inputs (or returns the identical stored one), so its answer cannot be stale at the call; the GET world fills it"
+ },
+ "POST /api/v1/wsp/experiments": {
+  "heldout_uses": "never: a start answers the new experiment; heldout_use_lines returns [] until a verdict exists",
+  "reruns": "never: a start answers the new experiment; program re-runs exist only after miForge has run it"
+ },
+ "POST /api/v1/wsp/experiments/{experiment_id}/evaluate": {
+  "heldout_uses": "never: the route accepts only an awaiting_evaluation experiment, which has no verdict, so no use lines"
+ },
+ "PUT /api/v1/probe-monitors/behaviours/{key}/suggested-blend": {
+  "next": "never: the mark is refused 409 blend_report_stale when its report is stale, so a 200 mark carries no stale reasons or next; the GET world fills both",
+  "stale_reasons": "never: the mark is refused 409 blend_report_stale when its report is stale, so a 200 mark carries no stale reasons or next; the GET world fills both"
+ }
+}

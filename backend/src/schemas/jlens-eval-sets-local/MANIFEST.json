@@ -1,0 +1,21 @@
+{
+  "kind": "miworkbench.jlens-local-eval-sets/v1",
+  "version": 1,
+  "about": "Evaluation sets miWorkbench builds itself, beside the six vendored reference sets (which stay unmodified). poetry_heldout is a poetry set HELD OUT of J-Lens WSP bundles: rhyming couplets from the public-domain Gutenberg poetry corpus, in the reference poetry set's shape (prompt ends where the rhyme word begins; read at the last newline). It shares no line and no rhyme word with the vendored poetry set.",
+  "sets": {
+    "poetry_heldout": {
+      "file": "poetry-heldout.json",
+      "sha256": "f7cf7e60ae8be35ca7bfa0b44524283fa757fb33d9f34c6168c7f7f2d2db2618",
+      "items": 120,
+      "readout": "last_newline",
+      "source": "https://huggingface.co/datasets/biglam/gutenberg-poetry-corpus",
+      "revision": "fcd42e249fed48dbd1d3b9b969528ef9298d3464",
+      "source_file": "data/train-00000-of-00001-fa9fb9e1f16eed7e.parquet",
+      "source_file_sha256": "c7117a3c7e613162679cc1fbca4b0ac4a1f105c7f6d00cebb9ec35d6788d64d2",
+      "license": "CC0-1.0",
+      "builder": "backend/scripts/build_poetry_heldout.py",
+      "builder_sha256": "bd345e7867c1d4e727e58a9e392ee1be0d3704e3e8247a030f31370a44bd87f3",
+      "rule": "consecutive lines of one Gutenberg book, 24-69 characters, whose last words rhyme by CMUdict (last stressed vowel onward); not a word or line of the vendored poetry set; candidates ranked by sha256(gutenberg_id, line1, line2); first 120 with distinct rhyme words, at most 2 per book"
+    }
+  }
+}

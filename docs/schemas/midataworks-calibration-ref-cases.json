@@ -1,0 +1,464 @@
+{
+  "version": 1,
+  "about": "Accept and refuse cases for the calibration and overlap keys miDataworks 027 adds within midataworks.dataset-version/v1 (ENH-018 FR-027.14). Owner: miDataworks. Each consumer puts document_fragment into its own minimal valid manifest (target calibration: one entry of content.calibration; target overlap: the overlap object of a J-Lens split mark) and runs its own validator; expect is what the schema must answer. Hand-written; do not edit in a consumer.",
+  "schema": "midataworks-dataset-version-v1.json",
+  "cases": [
+    {
+      "name": "pre_027_calibration_ref",
+      "target": "calibration",
+      "document_fragment": {
+        "labeler_fingerprint": "lab-1",
+        "status": "recorded",
+        "record_id": "rec-1",
+        "verdict": "passes",
+        "rule": "operator_target",
+        "auroc": {
+          "value": 0.91,
+          "ci_low": 0.84,
+          "ci_high": 0.96,
+          "n": 80
+        },
+        "calibration_set": {
+          "id": "cs-1",
+          "licence_class": "private_only",
+          "rows_shipped": false
+        }
+      },
+      "expect": "accept",
+      "reason": "A manifest written before 027 carries none of the new keys: absent means computed before ENH-018."
+    },
+    {
+      "name": "027_calibration_ref_every_key",
+      "target": "calibration",
+      "document_fragment": {
+        "labeler_fingerprint": "lab-1",
+        "status": "recorded",
+        "record_id": "rec-1",
+        "verdict": "passes",
+        "rule": "paired_rater",
+        "auroc": {
+          "value": 0.91,
+          "ci_low": 0.84,
+          "ci_high": 0.96,
+          "n": 80
+        },
+        "calibration_set": {
+          "id": "cs-1",
+          "licence_class": "private_only",
+          "rows_shipped": false
+        },
+        "method_version": "dw.calibration/v2",
+        "calibration_gate": {
+          "verdict": "fails",
+          "reason": null,
+          "ece": 0.184,
+          "ece_bins": 10,
+          "kept_positive_precision": {
+            "value": 0.767,
+            "ci_low": 0.7,
+            "ci_high": 0.82,
+            "n": 120
+          },
+          "band": {
+            "threshold_positive": 0.7,
+            "threshold_negative": 0.3
+          },
+          "bars": {
+            "ece_max": 0.05,
+            "kept_precision_min": 0.8
+          }
+        },
+        "small_class": false
+      },
+      "expect": "accept",
+      "reason": "Every 027 key present, rule paired_rater."
+    },
+    {
+      "name": "rule_paired_rater_without_new_keys",
+      "target": "calibration",
+      "document_fragment": {
+        "labeler_fingerprint": "lab-1",
+        "status": "recorded",
+        "record_id": "rec-1",
+        "verdict": "passes",
+        "rule": "paired_rater",
+        "auroc": {
+          "value": 0.91,
+          "ci_low": 0.84,
+          "ci_high": 0.96,
+          "n": 80
+        },
+        "calibration_set": {
+          "id": "cs-1",
+          "licence_class": "private_only",
+          "rows_shipped": false
+        }
+      },
+      "expect": "accept",
+      "reason": "paired_rater is a rule value of v1."
+    },
+    {
+      "name": "held_out_rater_without_method_version",
+      "target": "calibration",
+      "document_fragment": {
+        "labeler_fingerprint": "lab-1",
+        "status": "recorded",
+        "record_id": "rec-1",
+        "verdict": "passes",
+        "rule": "held_out_rater",
+        "auroc": {
+          "value": 0.91,
+          "ci_low": 0.84,
+          "ci_high": 0.96,
+          "n": 80
+        },
+        "calibration_set": {
+          "id": "cs-1",
+          "licence_class": "private_only",
+          "rows_shipped": false
+        }
+      },
+      "expect": "accept",
+      "reason": "A stored held_out_rater verdict stays readable."
+    },
+    {
+      "name": "none_recorded_with_null_keys",
+      "target": "calibration",
+      "document_fragment": {
+        "labeler_fingerprint": "lab-2",
+        "status": "none_recorded",
+        "record_id": null,
+        "verdict": null,
+        "rule": null,
+        "auroc": null,
+        "calibration_set": null,
+        "method_version": null,
+        "calibration_gate": null,
+        "small_class": null
+      },
+      "expect": "accept",
+      "reason": "Null and absent mean the same."
+    },
+    {
+      "name": "calibration_gate_not_computed",
+      "target": "calibration",
+      "document_fragment": {
+        "labeler_fingerprint": "lab-1",
+        "status": "recorded",
+        "record_id": "rec-1",
+        "verdict": "passes",
+        "rule": "paired_rater",
+        "auroc": {
+          "value": 0.91,
+          "ci_low": 0.84,
+          "ci_high": 0.96,
+          "n": 80
+        },
+        "calibration_set": {
+          "id": "cs-1",
+          "licence_class": "private_only",
+          "rows_shipped": false
+        },
+        "method_version": "dw.calibration/v2",
+        "calibration_gate": {
+          "verdict": "not_computed",
+          "reason": "score is discrete",
+          "ece": null,
+          "ece_bins": 10,
+          "kept_positive_precision": null,
+          "band": null,
+          "bars": {
+            "ece_max": 0.05,
+            "kept_precision_min": 0.8
+          }
+        },
+        "small_class": false
+      },
+      "expect": "accept",
+      "reason": "Discrete scores record not_computed with the reason."
+    },
+    {
+      "name": "unknown_rule",
+      "target": "calibration",
+      "document_fragment": {
+        "labeler_fingerprint": "lab-1",
+        "status": "recorded",
+        "record_id": "rec-1",
+        "verdict": "passes",
+        "rule": "rater_ceiling",
+        "auroc": {
+          "value": 0.91,
+          "ci_low": 0.84,
+          "ci_high": 0.96,
+          "n": 80
+        },
+        "calibration_set": {
+          "id": "cs-1",
+          "licence_class": "private_only",
+          "rows_shipped": false
+        }
+      },
+      "expect": "refuse",
+      "reason": "rule is a closed enum."
+    },
+    {
+      "name": "calibration_gate_verdict_calibrated",
+      "target": "calibration",
+      "document_fragment": {
+        "labeler_fingerprint": "lab-1",
+        "status": "recorded",
+        "record_id": "rec-1",
+        "verdict": "passes",
+        "rule": "paired_rater",
+        "auroc": {
+          "value": 0.91,
+          "ci_low": 0.84,
+          "ci_high": 0.96,
+          "n": 80
+        },
+        "calibration_set": {
+          "id": "cs-1",
+          "licence_class": "private_only",
+          "rows_shipped": false
+        },
+        "method_version": "dw.calibration/v2",
+        "calibration_gate": {
+          "verdict": "calibrated",
+          "reason": null,
+          "ece": 0.184,
+          "ece_bins": 10,
+          "kept_positive_precision": {
+            "value": 0.767,
+            "ci_low": 0.7,
+            "ci_high": 0.82,
+            "n": 120
+          },
+          "band": {
+            "threshold_positive": 0.7,
+            "threshold_negative": 0.3
+          },
+          "bars": {
+            "ece_max": 0.05,
+            "kept_precision_min": 0.8
+          }
+        },
+        "small_class": false
+      },
+      "expect": "refuse",
+      "reason": "The calibration gate verdict is passes, fails or not_computed."
+    },
+    {
+      "name": "extra_key_in_calibration_gate",
+      "target": "calibration",
+      "document_fragment": {
+        "labeler_fingerprint": "lab-1",
+        "status": "recorded",
+        "record_id": "rec-1",
+        "verdict": "passes",
+        "rule": "paired_rater",
+        "auroc": {
+          "value": 0.91,
+          "ci_low": 0.84,
+          "ci_high": 0.96,
+          "n": 80
+        },
+        "calibration_set": {
+          "id": "cs-1",
+          "licence_class": "private_only",
+          "rows_shipped": false
+        },
+        "method_version": "dw.calibration/v2",
+        "calibration_gate": {
+          "verdict": "fails",
+          "reason": null,
+          "ece": 0.184,
+          "ece_bins": 10,
+          "kept_positive_precision": {
+            "value": 0.767,
+            "ci_low": 0.7,
+            "ci_high": 0.82,
+            "n": 120
+          },
+          "band": {
+            "threshold_positive": 0.7,
+            "threshold_negative": 0.3
+          },
+          "bars": {
+            "ece_max": 0.05,
+            "kept_precision_min": 0.8
+          },
+          "extra": 1
+        },
+        "small_class": false
+      },
+      "expect": "refuse",
+      "reason": "CalibrationGate has additionalProperties false."
+    },
+    {
+      "name": "unknown_key_in_calibration_ref",
+      "target": "calibration",
+      "document_fragment": {
+        "labeler_fingerprint": "lab-1",
+        "status": "recorded",
+        "record_id": "rec-1",
+        "verdict": "passes",
+        "rule": "paired_rater",
+        "auroc": {
+          "value": 0.91,
+          "ci_low": 0.84,
+          "ci_high": 0.96,
+          "n": 80
+        },
+        "calibration_set": {
+          "id": "cs-1",
+          "licence_class": "private_only",
+          "rows_shipped": false
+        },
+        "method_version": "dw.calibration/v2",
+        "calibration_gate": {
+          "verdict": "fails",
+          "reason": null,
+          "ece": 0.184,
+          "ece_bins": 10,
+          "kept_positive_precision": {
+            "value": 0.767,
+            "ci_low": 0.7,
+            "ci_high": 0.82,
+            "n": 120
+          },
+          "band": {
+            "threshold_positive": 0.7,
+            "threshold_negative": 0.3
+          },
+          "bars": {
+            "ece_max": 0.05,
+            "kept_precision_min": 0.8
+          }
+        },
+        "small_class": false,
+        "calibrated": true
+      },
+      "expect": "refuse",
+      "reason": "CalibrationRef has additionalProperties false."
+    },
+    {
+      "name": "small_class_not_boolean",
+      "target": "calibration",
+      "document_fragment": {
+        "labeler_fingerprint": "lab-1",
+        "status": "recorded",
+        "record_id": "rec-1",
+        "verdict": "passes",
+        "rule": "paired_rater",
+        "auroc": {
+          "value": 0.91,
+          "ci_low": 0.84,
+          "ci_high": 0.96,
+          "n": 80
+        },
+        "calibration_set": {
+          "id": "cs-1",
+          "licence_class": "private_only",
+          "rows_shipped": false
+        },
+        "method_version": "dw.calibration/v2",
+        "calibration_gate": {
+          "verdict": "fails",
+          "reason": null,
+          "ece": 0.184,
+          "ece_bins": 10,
+          "kept_positive_precision": {
+            "value": 0.767,
+            "ci_low": 0.7,
+            "ci_high": 0.82,
+            "n": 120
+          },
+          "band": {
+            "threshold_positive": 0.7,
+            "threshold_negative": 0.3
+          },
+          "bars": {
+            "ece_max": 0.05,
+            "kept_precision_min": 0.8
+          }
+        },
+        "small_class": "yes"
+      },
+      "expect": "refuse",
+      "reason": "small_class is a boolean."
+    },
+    {
+      "name": "jlens_overlap_without_method",
+      "target": "overlap",
+      "document_fragment": {
+        "state": "checked",
+        "against": [
+          "7b5d1d0e-0000-4000-8000-0000000000e1"
+        ],
+        "report_ids": [
+          "r-1"
+        ],
+        "counts": {
+          "exact": 0,
+          "near": 0,
+          "containment": 0,
+          "rows_unmeasured": 2
+        }
+      },
+      "expect": "accept",
+      "reason": "An overlap mark written before 027."
+    },
+    {
+      "name": "jlens_overlap_with_method",
+      "target": "overlap",
+      "document_fragment": {
+        "state": "checked",
+        "against": [
+          "7b5d1d0e-0000-4000-8000-0000000000e1"
+        ],
+        "report_ids": [
+          "r-1"
+        ],
+        "counts": {
+          "exact": 0,
+          "near": 0,
+          "containment": 0,
+          "rows_unmeasured": 2
+        },
+        "method": {
+          "near": "exact_confirmed/v1",
+          "containment_n_min": 8,
+          "boilerplate": "doc_freq_gt10/v1"
+        }
+      },
+      "expect": "accept",
+      "reason": "An overlap mark from 027 on."
+    },
+    {
+      "name": "jlens_overlap_method_floor_below_8",
+      "target": "overlap",
+      "document_fragment": {
+        "state": "checked",
+        "against": [
+          "7b5d1d0e-0000-4000-8000-0000000000e1"
+        ],
+        "report_ids": [
+          "r-1"
+        ],
+        "counts": {
+          "exact": 0,
+          "near": 0,
+          "containment": 0,
+          "rows_unmeasured": 2
+        },
+        "method": {
+          "near": "exact_confirmed/v1",
+          "containment_n_min": 5,
+          "boilerplate": "doc_freq_gt10/v1"
+        }
+      },
+      "expect": "refuse",
+      "reason": "The containment floor is at least 8 (FR-027.21)."
+    }
+  ]
+}
