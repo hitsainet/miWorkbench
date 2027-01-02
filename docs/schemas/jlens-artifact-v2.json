@@ -1,0 +1,264 @@
+{
+  "$defs": {
+    "RecipeProvenanceV2": {
+      "description": "`RecipeProvenance` for an artifact whose source does not state every fact (jlens-artifact/v2).\n\n`corpus`, `n_prompts` and `seq_len` are null when the source did not record them, and each null one is named in\n`unrecorded`: unknown is stated, never filled in. Every other field means what it means in v1.",
+      "properties": {
+        "aggregation": {
+          "default": "mean",
+          "description": "How the per-prompt Jacobians are combined: the mean over prompts",
+          "title": "Aggregation",
+          "type": "string"
+        },
+        "attention_gradients": {
+          "default": "full",
+          "title": "Attention Gradients",
+          "type": "string"
+        },
+        "corpus": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Corpus"
+        },
+        "dtype": {
+          "default": "fp16",
+          "title": "Dtype",
+          "type": "string"
+        },
+        "library_versions": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Library Versions",
+          "type": "object"
+        },
+        "model_id": {
+          "title": "Model Id",
+          "type": "string"
+        },
+        "n_prompts": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "N Prompts"
+        },
+        "per_layer_applicability": {
+          "items": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "title": "Per Layer Applicability",
+          "type": "array"
+        },
+        "position_aggregation": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Position Aggregation"
+        },
+        "seq_len": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Seq Len"
+        },
+        "skip_first_positions": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Skip First Positions"
+        },
+        "skip_last_position": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Skip Last Position"
+        },
+        "source_position_aggregation": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Position Aggregation"
+        },
+        "target_layer": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Layer"
+        },
+        "target_layer_source": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Layer Source"
+        },
+        "target_position_scope": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Target Position Scope"
+        },
+        "unrecorded": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Unrecorded",
+          "type": "array"
+        }
+      },
+      "required": [
+        "model_id"
+      ],
+      "title": "RecipeProvenanceV2",
+      "type": "object"
+    }
+  },
+  "$id": "https://hitsai.net/schemas/jlens-artifact-v2.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Track A for an artifact whose source does not state every recipe fact (Part C gap 4): the v1 fields, a recipe\nthat marks unknown facts as unrecorded, and where an acquired lens came from.",
+  "properties": {
+    "acquired_from": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Acquired From"
+    },
+    "d_model": {
+      "exclusiveMinimum": 0,
+      "title": "D Model",
+      "type": "integer"
+    },
+    "kind": {
+      "const": "mistudio.jlens-artifact/v2",
+      "default": "mistudio.jlens-artifact/v2",
+      "title": "Kind",
+      "type": "string"
+    },
+    "layers": {
+      "items": {
+        "type": "integer"
+      },
+      "title": "Layers",
+      "type": "array"
+    },
+    "n_layers": {
+      "exclusiveMinimum": 0,
+      "title": "N Layers",
+      "type": "integer"
+    },
+    "n_vocab": {
+      "exclusiveMinimum": 0,
+      "title": "N Vocab",
+      "type": "integer"
+    },
+    "recipe": {
+      "$ref": "#/$defs/RecipeProvenanceV2"
+    },
+    "size_bytes": {
+      "exclusiveMinimum": 0,
+      "title": "Size Bytes",
+      "type": "integer"
+    },
+    "slug": {
+      "title": "Slug",
+      "type": "string"
+    },
+    "validation": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Validation",
+      "type": "object"
+    }
+  },
+  "required": [
+    "slug",
+    "d_model",
+    "n_layers",
+    "n_vocab",
+    "layers",
+    "size_bytes",
+    "recipe"
+  ],
+  "title": "JLensArtifactDocumentV2",
+  "type": "object"
+}

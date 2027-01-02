@@ -1,0 +1,92 @@
+# Docs Tests (operator 2026-12-27). The test workflows skip a push or pull request that changes ONLY 0xcc/
+# (paths-ignore), so this runs the tests that READ 0xcc/ whenever 0xcc/ changes, from .github/docs-tests.txt.
+# tests/unit/test_docs_tests_list.py derives that list from the test tree. Setup is copied from backend-tests.yml's
+# `test` job. NOT required by sync-to-clean's gate (EXEMPT in test_private_ci_trust.py): 0xcc/ is stripped from
+# the mirror, and the full suites still run these tests on every code change.
+name: Docs Tests
+on:
+  push:
+    branches:
+    - main
+    paths:
+    - 0xcc/**
+  pull_request:
+    branches:
+    - main
+    paths:
+    - 0xcc/**
+permissions:
+  contents: read
+jobs:
+  docs-tests:
+    name: Tests that read 0xcc/
+    if: github.repository == 'Onegaishimas/miWorkbench'
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_DB: mistudio_test
+          POSTGRES_USER: mistudio
+          POSTGRES_PASSWORD: testpassword
+        ports:
+        - 5432:5432
+        options: --health-cmd pg_isready --health-interval 10s --health-timeout 5s --health-retries 5
+      redis:
+        image: redis:7
+        ports:
+        - 6379:6379
+        options: --health-cmd "redis-cli ping" --health-interval 10s --health-timeout 5s --health-retries 5
+    env:
+      CONFIG_REV_BASE: ${{ github.event.before }}
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+      DATABASE_URL: postgresql+asyncpg://mistudio:testpassword@localhost:5432/mistudio_test
+      DATABASE_URL_SYNC: postgresql+psycopg2://mistudio:testpassword@localhost:5432/mistudio_test
+      SECRET_KEY: ci-test-secret-key-minimum-32-characters-long
+      CELERY_BROKER_URL: redis://localhost:6379/0
+      CELERY_RESULT_BACKEND: redis://localhost:6379/0
+      REDIS_URL: redis://localhost:6379/0
+      DATA_DIR: /tmp/miworkbench-ci
+      HF_HOME: /tmp/miworkbench-ci/huggingface_cache
+      HF_CACHE_DIR: /tmp/miworkbench-ci/huggingface_cache
+      SCHEMA_CHECK_DATABASE_URL: postgresql://mistudio:testpassword@localhost:5432/mistudio_schema_check
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+    - name: Set up Python 3.13
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.13'
+        cache: pip
+        cache-dependency-path: |
+          backend/requirements.txt
+          backend/constraints.txt
+    - name: Install PyTorch (CPU)
+      run: |
+        # MUST equal requirements.txt's torch pin (test_pinned_versions_match_the_venv.py):
+        # below it, pip replaces this CPU wheel with PyPI's CUDA torch and its nvidia-* stack.
+        pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cpu
+    - name: Install dependencies
+      run: |
+        # Exclude GPU-only packages that cannot install on CPU runners:
+        #   triton  - CUDA compiler, Linux/GPU only
+        #   bitsandbytes - quantization library, requires CUDA at runtime
+        grep -vE "^(triton|bitsandbytes)==" backend/requirements.txt \
+          | pip install -r /dev/stdin -c backend/constraints.txt
+    - name: Create and migrate the schema-check database
+      working-directory: backend
+      run: |
+        # Copied from backend-tests.yml: test_frozen_identifiers.py reads SCHEMA_CHECK_DATABASE_URL.
+        docker exec "${{ job.services.postgres.id }}" psql -U mistudio -d mistudio_test -c "CREATE DATABASE mistudio_schema_check;"
+        DATABASE_URL=postgresql+asyncpg://mistudio:testpassword@localhost:5432/mistudio_schema_check \
+        DATABASE_URL_SYNC=postgresql+psycopg2://mistudio:testpassword@localhost:5432/mistudio_schema_check \
+          alembic upgrade head
+    - name: Run the tests that read 0xcc/ (.github/docs-tests.txt)
+      working-directory: backend
+      run: |
+        set -euo pipefail
+        mapfile -t files < <(grep -vE '^[[:space:]]*(#|$)' "$GITHUB_WORKSPACE/.github/docs-tests.txt")
+        if [ "${#files[@]}" -eq 0 ]; then echo "::error::.github/docs-tests.txt lists no test"; exit 1; fi
+        python -m pytest -m "not slow" -v --no-cov --tb=short -rs "${files[@]}"

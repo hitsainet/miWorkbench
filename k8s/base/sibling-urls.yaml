@@ -1,0 +1,20 @@
+# The sibling apps' in-cluster addresses, ONE source for every container that runs the backend image (the API, every
+# Celery worker, beat and the MCP server), each of which takes it with `envFrom` (found live 2026-12-19: the URLs were
+# set per container and only the `backend` container had MISERVER_API_URL, so run_jlens_consumer_checks reported
+# not_run "MISERVER_API_URL is not set" from its worker). Each is optional to the app: empty or unreachable is answered
+# as that sibling being unavailable, never an error. Pinned by tests/unit/test_backend_image_sibling_urls.py.
+#   MISERVER_API_URL    miServer: behaviour checklist, spot-checks, J-Lens consumer checks, the miserver_* tools
+#                       (ENH-009 P2: the new name and address, test_p2_consumer_address.py).
+#   MIDATAWORKS_API_URL miDataworks: rubric import, bundle sensitivity (P41), the dataworks_* proxy. NOT
+#                       DATAWORKS_API_URL, which is miDataworks' own MCP server's variable.
+#   MIFORGE_API_URL     miForge: the WSP driver, bundle held-out uses (FU-7a C1), experiment evaluation and beat,
+#                       gpu_preflight, import_wsp_candidate.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: miworkbench-sibling-urls
+  namespace: miworkbench
+data:
+  MISERVER_API_URL: "http://miserver-backend.miserver.svc.cluster.local:8000"
+  MIDATAWORKS_API_URL: "http://midataworks-backend.midataworks.svc.cluster.local:8000"
+  MIFORGE_API_URL: "http://miforge-backend.miforge.svc.cluster.local:8000"

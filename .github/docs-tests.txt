@@ -1,0 +1,31 @@
+# Tests that read the private 0xcc/ document chain. Docs Tests (.github/workflows/docs-tests.yml) runs them
+# whenever 0xcc/ changes, because the test workflows skip a 0xcc/-only push (operator 2026-12-27).
+# Paths are relative to `backend/`. tests/unit/test_docs_tests_list.py derives this set from the test tree and
+# fails when a reader is missing here or a listed file no longer reads 0xcc/.
+tests/unit/test_answers_documented_only.py
+tests/unit/test_behaviour_checklist_links.py
+tests/unit/test_brand_guard_mode.py
+tests/unit/test_brand_names.py
+tests/unit/test_config_rev.py
+tests/unit/test_docs_match_behaviour.py
+tests/unit/test_docs_relative_links_resolve.py
+tests/unit/test_docs_tests_list.py
+tests/unit/test_eta_provisional.py
+tests/unit/test_frozen_identifiers.py
+tests/unit/test_jspace_claims_discipline.py
+tests/unit/test_k8s_helpers.py
+tests/unit/test_legacy_identifiers_export.py
+tests/unit/test_legacy_retired.py
+tests/unit/test_mirror_keeps_public_export.py
+tests/unit/test_names_note_exists.py
+tests/unit/test_old_pages_path_is_unlinked.py
+tests/unit/test_p2_consumer_address.py
+tests/unit/test_p5_repo_name_gate.py
+tests/unit/test_private_ci_trust.py
+tests/unit/test_r14_titles.py
+tests/unit/test_required_workflows_run_on_every_push.py
+tests/unit/test_rule_runner_package.py
+tests/unit/test_stripped_tree.py
+tests/unit/test_task_docs_traceability.py
+tests/unit/test_ui_mcp_parity.py
+tests/unit/test_rule_runner_image.py

@@ -1,0 +1,10 @@
+{
+  "about": "miServer's v1 readers at commit 9077b6d2, copied byte for byte (057 FTASKS 3.4) so the old_reader group of docs/schemas/steering-document-cases.json can prove a miServer that has not taken 049 refuses every v2 document instead of reading it as v1. Never edit these copies: the runner checks each sha256 and loads the models from the text.",
+  "repository": "Onegaishimas/miServer",
+  "commit": "9077b6d2b24e2bcf4255a748eb21830d8c271f9e",
+  "files": {
+    "cluster.py.txt": {"source": "miserver/api/schemas/cluster.py", "sha256": "2f39f3fdd4579da9600eb65d7f6355557ed8be67b016c5a461b783dc3f4cbdee", "models": ["ClusterDefinitionV1"]},
+    "circuit.py.txt": {"source": "miserver/api/schemas/circuit.py", "sha256": "e0c696d2191e30bfe4a233cae0bb10409f30f543a63eea8e0618d2817b8e7247", "models": ["CircuitDefinitionV1"]},
+    "profiles.py.txt": {"source": "miserver/api/routes/management/profiles.py", "sha256": "7578ac1ab1a7ca761707e1dc60f78ffacbe7735eae8304b4b3548b6fc9b60cea", "models": ["ProfileImportRequest"]}
+  }
+}

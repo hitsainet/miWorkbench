@@ -1,0 +1,168 @@
+{
+ "caveats": [
+  {
+   "code": "amber_check",
+   "detail": {
+    "check": "C-5"
+   },
+   "message": "C-5: no completed audit sample is recorded for this version.",
+   "severity": "amber"
+  }
+ ],
+ "content": {
+  "calibration": [],
+  "columns": [
+   {
+    "arrow_type": "string",
+    "extensions": {},
+    "label_values": null,
+    "name": "text",
+    "role": "content",
+    "semantic": "text"
+   },
+   {
+    "arrow_type": "int64",
+    "extensions": {},
+    "label_values": null,
+    "name": "original_chars",
+    "role": "metadata",
+    "semantic": "other"
+   },
+   {
+    "arrow_type": "string",
+    "extensions": {},
+    "label_values": null,
+    "name": "origin",
+    "role": "metadata",
+    "semantic": "other"
+   },
+   {
+    "arrow_type": "string",
+    "extensions": {},
+    "label_values": null,
+    "name": "concept",
+    "role": "metadata",
+    "semantic": "other"
+   }
+  ],
+  "content_kind": "rows",
+  "labelers": [],
+  "projection": {
+   "label_column": null,
+   "label_resolver": "dw.effective-label/v1",
+   "omitted_excluded": 0,
+   "omitted_flagged_unresolved": 0,
+   "overrides_applied": 0
+  },
+  "splits": [
+   {
+    "bytes": 181234,
+    "evaluation_only": false,
+    "extensions": {},
+    "held_out": false,
+    "jlens": {
+     "band_basis": {
+      "reason": "miWorkbench's fitting default for this model",
+      "reference": "jlens.py fit default",
+      "source": "miworkbench_fit_default",
+      "tokenizer_revision": null,
+      "upstream_max_chars": null
+     },
+     "concept_share_cap": 0.0,
+     "independence_warnings": [],
+     "max_chars": 550,
+     "min_chars": 400,
+     "model_id": "meta-llama/Llama-3.1-8B-Instruct",
+     "n": 1200,
+     "origin_counts": {
+      "baseline": 1200,
+      "concept": 0
+     },
+     "overlap": {
+      "against": [
+       "7b5d1d0e-0000-4000-8000-0000000000e1"
+      ],
+      "counts": {
+       "containment": 1,
+       "exact": 0,
+       "near": 2,
+       "rows_unmeasured": 0
+      },
+      "report_ids": [
+       "rep_overlap_1"
+      ],
+      "state": "checked"
+     },
+     "reference": true,
+     "seed": 20261209,
+     "set_kind": "fit_corpus",
+     "subject_model": null,
+     "token_check": null,
+     "unit": "characters"
+    },
+    "label_counts": {},
+    "logical_digest": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "name": "fit",
+    "path": "data/fit.parquet",
+    "rows": 2208,
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "wsp": null
+   }
+  ]
+ },
+ "extensions": {},
+ "kind": "midataworks.dataset-version",
+ "producer": {
+  "app": "miDataworks",
+  "build": "dev",
+  "generated_at": "2026-10-07T12:00:00Z"
+ },
+ "publication": null,
+ "schema_version": "1",
+ "sensitivity": null,
+ "sources": [
+  {
+   "extensions": {},
+   "gated": false,
+   "licence": {
+    "displayed": "cc-by-2.0",
+    "licence_class": "permits_redistribution",
+    "origin": "card_data",
+    "raw": "cc-by-2.0",
+    "table_version": 1
+   },
+   "origin": {
+    "config": null,
+    "kind": "hub",
+    "repo_id": "CreativeLang/ColBERT_Humor_Detection",
+    "revision": "2bb7d6bce15e42c2a3cf2be8305fa3049929d3ac",
+    "split": null
+   },
+   "source_id": "src-colbert",
+   "terms_status": "not_recorded"
+  }
+ ],
+ "target": {
+  "contract_reference": null,
+  "dataset_target_type": "untyped",
+  "detector_role": null,
+  "kind": "dataset",
+  "miforge_set_kind": null,
+  "trl_type": null,
+  "trl_version": null
+ },
+ "version": {
+  "created_at": "2026-10-05T09:30:00Z",
+  "created_by_origin": "operator",
+  "dataset": "humor-format-balanced",
+  "number": 2,
+  "parent_version_id": null,
+  "recipe": {
+   "format": "dw.recipe/v1",
+   "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "row_key_scheme": "dw.rowkey/v1",
+  "seed": 20261005,
+  "version_id": "7b5d1d0e-0000-4000-8000-000000000001"
+ }
+}

@@ -1,0 +1,14 @@
+{
+ "version": 1,
+ "about": "Public test-vector prompts of miWorkbench J-Lens handoffs (051 TQ9, PD-051-17): a handoff's test vectors name a prompt by its index here and carry its token ids. No user or dataset text.",
+ "prompts": [
+  "The library opens at nine in the morning on weekdays.",
+  "A light rain fell over the hills during the afternoon.",
+  "She painted the fence a pale shade of green.",
+  "The train to the coast leaves from the second platform.",
+  "Fresh bread was cooling on the kitchen counter.",
+  "The river runs past the old mill and under the bridge.",
+  "He wrote a short letter to his cousin about the garden.",
+  "The meeting moved to the larger room after lunch."
+ ]
+}
